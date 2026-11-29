@@ -358,13 +358,17 @@ export function formatSlotLabel(date) {
 }
 
 export async function loadCommonData() {
+  // 11/29 하린 지적: GitHub Pages가 모든 파일에 10분 캐시(max-age=600)를 붙이는데, 이 data/*.json은
+  // ?v= 버전 번호 없이 불러서 최대 10분 동안 옛 파일을 그대로 쓰고 있었어요(사파리는 강력
+  // 새로고침으로도 안 풀림). cache:"no-cache"는 매번 서버에 "바뀌었나"만 물어보고(안 바뀌었으면
+  // 304라 거의 공짜), 바뀌었으면 바로 새 걸 받아요 — 수정·매시 자동 갱신이 바로 보여요.
   const [weather, site, assumptions, concaweData, lessons, events] = await Promise.all([
-    fetch("./data/weather.json").then((r) => r.json()),
-    fetch("./data/site.geojson").then((r) => r.json()),
-    fetch("./data/assumptions.json").then((r) => r.json()),
-    fetch("./data/concawe_4_81.json").then((r) => r.json()),
-    fetch("./data/lessons.json").then((r) => r.json()),
-    fetch("./data/events.json").then((r) => r.json()),
+    fetch("./data/weather.json", { cache: "no-cache" }).then((r) => r.json()),
+    fetch("./data/site.geojson", { cache: "no-cache" }).then((r) => r.json()),
+    fetch("./data/assumptions.json", { cache: "no-cache" }).then((r) => r.json()),
+    fetch("./data/concawe_4_81.json", { cache: "no-cache" }).then((r) => r.json()),
+    fetch("./data/lessons.json", { cache: "no-cache" }).then((r) => r.json()),
+    fetch("./data/events.json", { cache: "no-cache" }).then((r) => r.json()),
   ]);
   const siteByName = new Map();
   for (const f of site.features) siteByName.set(f.properties.name, f);
