@@ -701,14 +701,22 @@
         ws.style.setProperty("--sheet-h", `${h}px`);
         mapEl.style.setProperty("--ov", `${h + cardH() + 6}px`); // 지도 축척·출처 표시가 카드 위에 보이게
       };
+      // 판이 오르내리면 지도에서 보이는 칸이 줄거나 늘어요 → 보이는 칸의 가운데가 그대로 있게 지도를 같이 밀어요.
+      let lastOv = 0;
+      const keepCenter = () => {
+        const m = window.__stationMap; if (!m) return;
+        const ov = parseFloat(mapEl.style.getPropertyValue("--ov")) || 0;
+        const d = ov - lastOv; lastOv = ov;
+        if (Math.abs(d) > 1) m.panBy([0, d / 2], { animate: true, duration: 0.25 });
+      };
       const setLevel = (l) => {
         level = l; open = l > 0; sheet.classList.toggle("open", open);
-        applyH(hOf(l));
+        applyH(hOf(l)); keepCenter();
         peek.setAttribute("aria-expanded", String(open));
         if (!open) body.scrollTop = 0;
       };
       const setOpen = (o) => setLevel(o ? 1 : 0);
-      const layout = () => applyH(hOf(level));
+      const layout = () => { applyH(hOf(level)); keepCenter(); };
       let justDragged = 0;
       peek.addEventListener("click", () => { if (Date.now() - justDragged > 300) setLevel(open ? 0 : 1); });
       grip.addEventListener("click", () => { if (Date.now() - justDragged > 300) setLevel(open ? 0 : 1); });
@@ -783,7 +791,7 @@
       };
       mq.addEventListener?.("change", apply);
       // 원래 탭(initTabs)은 모듈이 나중에 켜서, 그 뒤에 한 번 더 맞춰요
-      window.__mSync = () => { if (mq.matches) showM(cur); };
+      window.__mSync = () => { if (mq.matches) { showM(cur); if (sheet.isConnected) layout(); } };
       window.addEventListener("load", window.__mSync);
       apply();
     })();
@@ -791,7 +799,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
-  <script type="module" src="./app/station.js?v=20261129-6"></script>
+  <script type="module" src="./app/station.js?v=20261129-7"></script>
   <script>
     // 오른쪽 탭(공연 일정 / 영향 강습)
     document.querySelectorAll(".gtab-btn").forEach((b) => b.addEventListener("click", () => {
