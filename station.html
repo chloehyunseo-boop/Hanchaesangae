@@ -417,6 +417,26 @@
       .m-nav button:first-child { border-left: 0; }
       .m-nav button svg { width: 19px; height: 19px; }
       .m-nav button[aria-selected="true"] { background: #fff; color: var(--k-blue); font-weight: 700; box-shadow: inset 0 2px 0 var(--k-blue); }
+      /* 11/29 하린 "좁고 답답함" 정리: 선·상자·회색 바탕이 겹겹이 쌓여 있던 걸 덜어냈어요.
+         ① 머리글 '시민 화면 보기' 테두리 버튼 → 글자 링크  ② 아래 판은 흰 바탕 하나(회색 바탕·칸 테두리 제거)
+         ③ '예측 시각' 글자 숨김(값만으로 충분)  ④ 아래 탭 칸 세로줄·회색 바탕 제거  ⑤ 요약 숫자 칸 테두리 대신 구분선만 */
+      .to-citizen { border: 0; padding: 4px 0; font-size: 12.5px; color: var(--sub); }
+      .htitle { font-size: 12.5px; }
+      .m-grip { background: #fff; height: 20px; }
+      .m-sheet { border-top: 0; border-radius: 12px 12px 0 0; box-shadow: 0 -4px 16px rgba(10,42,112,.12); }
+      .m-sheet .time-box { background: #fff; padding: 0 16px 10px; border-bottom: 1px solid var(--line-soft); }
+      .m-sheet .time-box .h2 { display: none; }
+      .m-sheet #slider-label { font-size: 17px; }
+      .m-mapbtn { border: 0; background: var(--tint); border-radius: 50%; }
+      .m-body { padding: 0 16px; }
+      .m-body .tab-panel, .m-body .gtab-panel { padding: 14px 0 20px; }
+      .m-body .stats { border: 0; border-radius: 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+      .m-body .stat { padding: 10px 0 10px 12px; }
+      .m-body .stat:first-child { padding-left: 0; }
+      .m-body .stat + .stat { border-left: 1px solid var(--line-soft); }
+      .m-nav { background: #fff; border-top: 1px solid var(--line-soft); }
+      .m-nav button { border-left: 0; min-height: 54px; }
+      .m-nav button[aria-selected="true"] { background: #fff; box-shadow: inset 0 2px 0 var(--k-blue); }
     }
     /* 11/29 하린: 휴대폰 날짜 고르기는 "오늘 · 내일 · 모레" 작은 글자 탭(예측 시각 줄 오른쪽 끝). 넓은 화면에선 JS가 숨김 */
     .day-chips { display: flex; margin-left: auto; font-size: 12.5px; }
@@ -649,7 +669,7 @@
       btn.type = "button"; btn.className = "m-mapbtn"; btn.setAttribute("aria-label", "판 올리기");
       btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5C6773" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>';
       timeBox.querySelector(".tb-head")?.appendChild(btn);
-      const PEEK = 132; // 닫힘일 때 보이는 작업 칸 높이(요약 숫자 3칸까지)
+      const PEEK = 124; // 닫힘일 때 보이는 작업 칸 높이(요약 숫자 3칸까지)
       const MAP_LEFT = 96; // 열림일 때 남기는 지도 높이
       let open = false;
       const minH = () => grip.offsetHeight + timeBox.offsetHeight + PEEK;
