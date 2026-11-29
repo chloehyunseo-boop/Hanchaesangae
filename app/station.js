@@ -797,6 +797,8 @@ async function main() {
   const computeHourInWorker = createGridWorker();
 
   const map = L.map("map", { center: [PARK_CENTER.lat, PARK_CENTER.lon], zoom: 15 });
+  window.__stationMap = map; // 11/29: 휴대폰 아래 판이 오르내릴 때 공원이 보이는 칸 가운데에 오도록(station.html)
+  window.__mSync?.();
   // OpenFreeMap Bright(MapLibre 벡터타일) — maplibre-gl-leaflet로 Leaflet 지도 위에 올림(11/27).
   L.maplibreGL({
     style: "https://tiles.openfreemap.org/styles/bright",
