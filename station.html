@@ -440,6 +440,26 @@
       .m-nav { background: #fff; border-top: 1px solid var(--line-soft); }
       .m-nav button { border-left: 0; min-height: 54px; }
       .m-nav button[aria-selected="true"] { background: #fff; box-shadow: inset 0 2px 0 var(--k-blue); }
+      /* 11/29 하린 "지도가 시원하게": 지도 화면 전체 + 시간은 떠 있는 반투명 카드 + 판은 닫히면 한 줄 */
+      .col-center .map-box { bottom: 0; }
+      .col-center .leaflet-bottom { bottom: var(--ov, 0px); transition: bottom .25s ease; }
+      .ws > .time-box.m-float { position: absolute; left: 10px; right: 10px; bottom: calc(var(--sheet-h, 64px) + 8px); z-index: 1050; margin: 0; padding: 7px 12px 5px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(218,223,230,.9); border-radius: 8px; box-shadow: 0 2px 10px rgba(10,42,112,.12); transition: bottom .25s ease; }
+      .ws > .time-box.m-float .h2 { display: none; }
+      .ws > .time-box.m-float #slider-label { font-size: 15px; }
+      .ws > .time-box.m-float .tb-head { min-height: 30px; }
+      .ws > .time-box.m-float .tb-track { margin-top: 2px; }
+      .ws > .time-box.m-float .ticks { font-size: 10.5px; height: 14px; margin-top: 1px; }
+      .ws > .time-box.m-float #band-note { font-size: 10.5px; margin-top: 0; }
+      .m-sheet { height: var(--sheet-h, 64px); }
+      .ws.m-dragging .m-sheet, .ws.m-dragging > .time-box.m-float, .ws.m-dragging .leaflet-bottom { transition: none; }
+      .m-peek { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 16px 8px; border: 0; background: none; text-align: left; cursor: pointer; touch-action: none; font: inherit; }
+      .m-peek b { flex: none; font-size: 14px; color: var(--k-blue); }
+      .m-peek span { flex: 1; min-width: 0; font-size: 12.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .m-peek svg { flex: none; transition: transform .2s; }
+      .m-sheet.open .m-peek { border-bottom: 1px solid var(--line-soft); }
+      .m-sheet.open .m-peek svg { transform: rotate(180deg); }
+      .m-sheet:not(.open) .m-body { display: none; }
+      .m-mapbtn { display: none !important; }
     }
     /* 11/29 하린: 휴대폰 날짜 고르기는 "오늘 · 내일 · 모레" 작은 글자 탭(예측 시각 줄 오른쪽 끝). 넓은 화면에선 JS가 숨김 */
     .day-chips { display: flex; margin-left: auto; font-size: 12.5px; }
@@ -660,45 +680,66 @@
         body.scrollTop = 0;
       };
       navBtns.forEach((b) => b.addEventListener("click", () => showM(b.dataset.m)));
-      // 아래 판(예측 시각 + 작업 칸): 닫힘 = 예측 시각 + 요약 숫자 칸까지, 열림 = 지도 위쪽 조금만 남기고 판이 올라옴.
-      const sheet = document.createElement("div");
-      sheet.className = "m-sheet";
-      const grip = document.createElement("div");
-      grip.className = "m-grip"; grip.setAttribute("aria-hidden", "true");
+      // 11/29 하린 "지도가 시원하게": 지도는 화면 전체. 예측 시각은 지도 위에 떠 있는 반투명 카드(판 바로 위에 붙어 다님),
+      // 아래 판은 닫히면 한 줄(고른 탭 이름 + 한 줄 요약)만. 판을 올리면 내용이 나오고 시간 카드도 같이 올라가요.
+      // 판 높이 3단: 0 = 한 줄, 1 = 절반(버튼·쓸기·한 줄 누르기), 2 = 끝까지(손잡이를 더 끌어올릴 때만).
+      const ws = document.querySelector(".ws");
       const timeBox = document.querySelector(".col-center .time-box");
       const timeHome = [timeBox.parentElement, timeBox.nextSibling];
-      const ws = document.querySelector(".ws");
-      const btn = document.createElement("button");
-      btn.type = "button"; btn.className = "m-mapbtn"; btn.setAttribute("aria-label", "판 올리기");
-      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5C6773" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>';
-      timeBox.querySelector(".tb-head")?.appendChild(btn);
-      const PEEK = 124; // 닫힘일 때 보이는 작업 칸 높이(요약 숫자 3칸까지)
-      const MAP_LEFT = 96; // 끝까지 올렸을 때 남기는 지도 높이
-      // 11/29 하린 "올라오면 지도가 너무 좁음": 판 높이를 3단으로. 0 = 닫힘(예측 시각 + 내용 첫 부분),
-      // 1 = 절반(지도 45% 남김, 버튼·쓸기로 가는 기본 열림), 2 = 끝까지(손잡이를 더 끌어올렸을 때만, 긴 입력용).
+      const sheet = document.createElement("div"); sheet.className = "m-sheet";
+      const grip = document.createElement("div"); grip.className = "m-grip"; grip.setAttribute("aria-hidden", "true");
+      const peek = document.createElement("button"); peek.type = "button"; peek.className = "m-peek";
+      peek.innerHTML = '<b></b><span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5C6773" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>';
+      const mapEl = document.querySelector(".col-center .map-box");
       let level = 0, open = false;
-      const minH = () => grip.offsetHeight + timeBox.offsetHeight + PEEK;
-      const maxH = () => Math.max(minH(), ws.clientHeight - MAP_LEFT);
-      const midH = () => Math.min(maxH(), Math.max(minH() + 60, Math.round(ws.clientHeight * 0.55)));
+      const minH = () => grip.offsetHeight + peek.offsetHeight;
+      const cardH = () => timeBox.offsetHeight + 10;
+      const maxH = () => Math.max(minH(), ws.clientHeight - cardH() - 64);
+      const midH = () => Math.min(maxH(), Math.max(minH() + 80, Math.round(ws.clientHeight * 0.48)));
       const hOf = (l) => (l === 0 ? minH() : l === 1 ? midH() : maxH());
+      const applyH = (h) => {
+        ws.style.setProperty("--sheet-h", `${h}px`);
+        mapEl.style.setProperty("--ov", `${h + cardH() + 6}px`); // 지도 축척·출처 표시가 카드 위에 보이게
+      };
       const setLevel = (l) => {
         level = l; open = l > 0; sheet.classList.toggle("open", open);
-        sheet.style.setProperty("--sheet-h", `${hOf(l)}px`);
-        btn.setAttribute("aria-label", open ? "판 내리기" : "판 올리기");
+        applyH(hOf(l));
+        peek.setAttribute("aria-expanded", String(open));
         if (!open) body.scrollTop = 0;
       };
       const setOpen = (o) => setLevel(o ? 1 : 0);
-      const layout = () => { ws.style.setProperty("--sheet-min", `${minH()}px`); sheet.style.setProperty("--sheet-h", `${hOf(level)}px`); };
-      btn.addEventListener("click", () => setOpen(!open));
+      const layout = () => applyH(hOf(level));
       let justDragged = 0;
-      grip.addEventListener("click", () => { if (Date.now() - justDragged > 300) setOpen(!open); });
-      // 끌기: 손잡이·예측 시각 머리줄을 잡고 위아래로(막대 자체는 시간 조절이라 제외)
+      peek.addEventListener("click", () => { if (Date.now() - justDragged > 300) setLevel(open ? 0 : 1); });
+      grip.addEventListener("click", () => { if (Date.now() - justDragged > 300) setLevel(open ? 0 : 1); });
+      // 한 줄 요약: 탭마다 다르게(닫혀 있어도 탭을 누르면 바뀌는 게 보이게)
+      const TITLES = { summary: "요약", events: "공연", trucks: "발전차", lessons: "영향 강습", more: "기록·안내" };
+      const txt = (el) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
+      const peekText = () => {
+        const stats = [...body.querySelectorAll("#station-summary .stat")].map((st) => `${txt(st.querySelector("span"))} ${txt(st.querySelector("b"))}`);
+        if (cur === "summary") return stats.join(" · ") || "계산 중";
+        if (cur === "lessons") return stats[2] ? `${stats[2]} (약 이상 / 진행)` : "이 시각 진행 강습";
+        if (cur === "events") {
+          const day = body.querySelector("#auto-events section.day");
+          const n = day ? day.querySelectorAll(".ev").length : 0;
+          return day ? `${txt(day.querySelector(".day-head b"))} 공연 ${n}개 · 추가 ${body.querySelectorAll("#event-rows tr").length}건` : "공연 일정";
+        }
+        if (cur === "trucks") return `발전차 입력 ${body.querySelectorAll("#truck-rows tr").length}건 · 사용 안 함 ${body.querySelectorAll("#nogen-rows tr").length}건`;
+        return "72시간 CSV · 계산 근거";
+      };
+      let peekQueued = false;
+      const updatePeek = () => {
+        if (peekQueued) return; peekQueued = true;
+        requestAnimationFrame(() => { peekQueued = false; peek.querySelector("b").textContent = TITLES[cur] ?? ""; peek.querySelector("span").textContent = peekText(); });
+      };
+      new MutationObserver(updatePeek).observe(body, { childList: true, subtree: true, characterData: true });
+      document.querySelectorAll(".m-nav button").forEach((b) => b.addEventListener("click", updatePeek));
+      // 끌기: 손잡이·한 줄을 잡고 위아래로
       let drag = null;
-      const startDrag = (y) => { drag = { y, h: sheet.offsetHeight, moved: false }; sheet.classList.add("dragging"); };
-      const moveDrag = (y) => { if (!drag) return; const dy = drag.y - y; if (Math.abs(dy) > 4) drag.moved = true; sheet.style.setProperty("--sheet-h", `${Math.min(maxH(), Math.max(minH(), drag.h + dy))}px`); };
+      const moveDrag = (y) => { if (!drag) return; const dy = drag.y - y; if (Math.abs(dy) > 4) drag.moved = true; applyH(Math.min(maxH(), Math.max(minH(), drag.h + dy))); };
       const endDrag = () => {
-        if (!drag) return; sheet.classList.remove("dragging");
-        if (drag.moved) { // 손을 뗀 높이에서 가장 가까운 단으로
+        if (!drag) return; ws.classList.remove("m-dragging");
+        if (drag.moved) {
           justDragged = Date.now();
           const h = sheet.offsetHeight; let best = 0;
           [0, 1, 2].forEach((l) => { if (Math.abs(hOf(l) - h) < Math.abs(hOf(best) - h)) best = l; });
@@ -706,28 +747,26 @@
         }
         drag = null;
       };
-      const dragZone = (e) => e.target.closest(".m-grip, .tb-head") && !e.target.closest("button, input");
-      sheet.addEventListener("pointerdown", (e) => { if (dragZone(e)) { startDrag(e.clientY); sheet.setPointerCapture?.(e.pointerId); } });
+      sheet.addEventListener("pointerdown", (e) => { if (e.target.closest(".m-grip, .m-peek")) { drag = { y: e.clientY, h: sheet.offsetHeight, moved: false }; ws.classList.add("m-dragging"); sheet.setPointerCapture?.(e.pointerId); } });
       sheet.addEventListener("pointermove", (e) => moveDrag(e.clientY));
       sheet.addEventListener("pointerup", endDrag); sheet.addEventListener("pointercancel", endDrag);
-      // 작업 칸에서 위로 쓸면(내용 스크롤) 판이 먼저 올라오고, 맨 위에서 아래로 쓸면 판이 내려가요
+      // 내용을 위로 쓸면 판이 먼저 올라오고, 맨 위에서 아래로 쓸면 내려가요
       let ty = null;
-      body.addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
-      body.addEventListener("touchmove", (e) => {
-        if (ty === null) return;
+      sheet.addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
+      sheet.addEventListener("touchmove", (e) => {
+        if (ty === null || drag) return;
         const dy = ty - e.touches[0].clientY;
-        if (!open && dy > 8) { e.preventDefault(); setOpen(true); ty = null; }
-        else if (open && body.scrollTop <= 0 && dy < -24) { e.preventDefault(); setOpen(false); ty = null; }
+        if (!open && dy > 8) { e.preventDefault(); setLevel(1); ty = null; }
+        else if (open && body.scrollTop <= 0 && dy < -24) { e.preventDefault(); setLevel(0); ty = null; }
       }, { passive: false });
-      body.addEventListener("wheel", (e) => {
-        if (!open && e.deltaY > 0) { e.preventDefault(); setOpen(true); }
-        else if (open && body.scrollTop <= 0 && e.deltaY < -20) { e.preventDefault(); setOpen(false); }
+      sheet.addEventListener("wheel", (e) => {
+        if (!open && e.deltaY > 0) { e.preventDefault(); setLevel(1); }
+        else if (open && body.scrollTop <= 0 && e.deltaY < -20) { e.preventDefault(); setLevel(0); }
       }, { passive: false });
-      const mountSheet = () => { sheet.append(grip, timeBox, body); ws.appendChild(sheet); layout(); };
-      const unmountSheet = () => { timeHome[0].insertBefore(timeBox, timeHome[1] && timeHome[1].parentElement === timeHome[0] ? timeHome[1] : null); document.querySelector(".m-nav").insertAdjacentElement("beforebegin", body); sheet.remove(); };
-      window.addEventListener("resize", () => { if (mq.matches) layout(); });
-      // 예측 시각 칸 높이가 바뀌면(날짜 탭·막대 설명이 나중에 채워짐) 판 높이와 지도 크기를 다시 맞춰요
-      if (window.ResizeObserver) new ResizeObserver(() => { if (mq.matches && sheet.isConnected) { layout(); window.dispatchEvent(new Event("resize")); } }).observe(timeBox);
+      const mountSheet = () => { timeBox.classList.add("m-float"); ws.appendChild(timeBox); sheet.append(grip, peek, body); ws.appendChild(sheet); layout(); updatePeek(); };
+      const unmountSheet = () => { timeBox.classList.remove("m-float"); timeHome[0].insertBefore(timeBox, timeHome[1] && timeHome[1].parentElement === timeHome[0] ? timeHome[1] : null); document.querySelector(".m-nav").insertAdjacentElement("beforebegin", body); sheet.remove(); };
+      window.addEventListener("resize", () => { if (mq.matches && sheet.isConnected) layout(); });
+      if (window.ResizeObserver) new ResizeObserver(() => { if (mq.matches && sheet.isConnected) layout(); }).observe(timeBox);
       // 지도 위 표시 항목: 원래 체크박스를 대신 눌러요(시민 화면과 같은 방식)
       document.querySelectorAll(".m-layers input[data-for]").forEach((m) => {
         const real = document.getElementById(m.dataset.for);
