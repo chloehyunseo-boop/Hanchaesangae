@@ -24,7 +24,9 @@ export function addHomeButton(map, onClick) {
       a.title = "올림픽공원으로 돌아가기";
       a.setAttribute("role", "button");
       a.setAttribute("aria-label", "올림픽공원으로 돌아가기");
-      a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-6h5v6H17.5a1 1 0 0 0 1-1v-9"/></svg>';
+      // 11/29 친구 지적: 집 모양은 "올림픽공원"이랑 안 이어져서 헷갈려요 — 지도에서
+      // "이 장소로 이동"을 뜻하는 핀(마커) 모양으로 바꿔요.
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 6.5-9 12.5-9 12.5S3 16.5 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
       L.DomEvent.disableClickPropagation(div);
       L.DomEvent.on(a, "click", (e) => {
         L.DomEvent.preventDefault(e);
