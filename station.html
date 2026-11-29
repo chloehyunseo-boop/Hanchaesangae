@@ -257,6 +257,9 @@
     .cards tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
     .cards td { display: flex; flex-direction: column; gap: 3px; padding: 0; border: 0; min-width: 0; font-size: 11.5px; color: var(--sub); }
     .cards td input, .cards td select { width: 100% !important; height: 32px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; font-size: 13px; color: var(--text); background: #fff; }
+    /* 11/29 하린: 아이폰 사파리에서 날짜 칸이 고유 최소 폭 때문에 칸 밖으로 튀어나오던 것 — 기본 모양을 끄고 폭을 칸에 맞춰요 */
+    .cards td input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; display: block; line-height: 30px; }
+    .cards td input[type="date"]::-webkit-date-and-time-value { text-align: left; }
     .cards td:last-child { grid-column: 1 / -1; align-items: flex-end; }
     .cards td:last-child button { height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-size: 12px; cursor: pointer; }
     .cards td:last-child button:hover { border-color: #C0392B; color: #C0392B; }
@@ -670,17 +673,22 @@
       btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5C6773" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>';
       timeBox.querySelector(".tb-head")?.appendChild(btn);
       const PEEK = 124; // 닫힘일 때 보이는 작업 칸 높이(요약 숫자 3칸까지)
-      const MAP_LEFT = 96; // 열림일 때 남기는 지도 높이
-      let open = false;
+      const MAP_LEFT = 96; // 끝까지 올렸을 때 남기는 지도 높이
+      // 11/29 하린 "올라오면 지도가 너무 좁음": 판 높이를 3단으로. 0 = 닫힘(예측 시각 + 내용 첫 부분),
+      // 1 = 절반(지도 45% 남김, 버튼·쓸기로 가는 기본 열림), 2 = 끝까지(손잡이를 더 끌어올렸을 때만, 긴 입력용).
+      let level = 0, open = false;
       const minH = () => grip.offsetHeight + timeBox.offsetHeight + PEEK;
       const maxH = () => Math.max(minH(), ws.clientHeight - MAP_LEFT);
-      const setOpen = (o) => {
-        open = o; sheet.classList.toggle("open", o);
-        sheet.style.setProperty("--sheet-h", `${o ? maxH() : minH()}px`);
-        btn.setAttribute("aria-label", o ? "판 내리기" : "판 올리기");
-        if (!o) body.scrollTop = 0;
+      const midH = () => Math.min(maxH(), Math.max(minH() + 60, Math.round(ws.clientHeight * 0.55)));
+      const hOf = (l) => (l === 0 ? minH() : l === 1 ? midH() : maxH());
+      const setLevel = (l) => {
+        level = l; open = l > 0; sheet.classList.toggle("open", open);
+        sheet.style.setProperty("--sheet-h", `${hOf(l)}px`);
+        btn.setAttribute("aria-label", open ? "판 내리기" : "판 올리기");
+        if (!open) body.scrollTop = 0;
       };
-      const layout = () => { ws.style.setProperty("--sheet-min", `${minH()}px`); sheet.style.setProperty("--sheet-h", `${open ? maxH() : minH()}px`); };
+      const setOpen = (o) => setLevel(o ? 1 : 0);
+      const layout = () => { ws.style.setProperty("--sheet-min", `${minH()}px`); sheet.style.setProperty("--sheet-h", `${hOf(level)}px`); };
       btn.addEventListener("click", () => setOpen(!open));
       let justDragged = 0;
       grip.addEventListener("click", () => { if (Date.now() - justDragged > 300) setOpen(!open); });
@@ -688,7 +696,16 @@
       let drag = null;
       const startDrag = (y) => { drag = { y, h: sheet.offsetHeight, moved: false }; sheet.classList.add("dragging"); };
       const moveDrag = (y) => { if (!drag) return; const dy = drag.y - y; if (Math.abs(dy) > 4) drag.moved = true; sheet.style.setProperty("--sheet-h", `${Math.min(maxH(), Math.max(minH(), drag.h + dy))}px`); };
-      const endDrag = () => { if (!drag) return; sheet.classList.remove("dragging"); if (drag.moved) { justDragged = Date.now(); setOpen(sheet.offsetHeight > (minH() + maxH()) / 2); } drag = null; };
+      const endDrag = () => {
+        if (!drag) return; sheet.classList.remove("dragging");
+        if (drag.moved) { // 손을 뗀 높이에서 가장 가까운 단으로
+          justDragged = Date.now();
+          const h = sheet.offsetHeight; let best = 0;
+          [0, 1, 2].forEach((l) => { if (Math.abs(hOf(l) - h) < Math.abs(hOf(best) - h)) best = l; });
+          setLevel(best);
+        }
+        drag = null;
+      };
       const dragZone = (e) => e.target.closest(".m-grip, .tb-head") && !e.target.closest("button, input");
       sheet.addEventListener("pointerdown", (e) => { if (dragZone(e)) { startDrag(e.clientY); sheet.setPointerCapture?.(e.pointerId); } });
       sheet.addEventListener("pointermove", (e) => moveDrag(e.clientY));
