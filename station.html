@@ -356,6 +356,62 @@
     .gen-pin-wrap { display: flex !important; justify-content: center; align-items: center; }
     .mk-gen { display: inline-flex; align-items: center; justify-content: center; height: 14px; padding: 0 3px; border-radius: 3px; background: #3D2466; vertical-align: -2px; margin-right: 4px; }
     .mk-gen svg { width: 15px; height: 10px; display: block; } .mk-gen .cut { fill: #3D2466; } .mk-gen .whl { fill: #fff; stroke: #3D2466; stroke-width: 1.2; }
+    /* 11/29 하린: 공단 화면 휴대폰(640px 이하) 레이아웃 — 위: 지도+예측 시각(고정), 가운데: 고른 작업만(여기만 스크롤),
+       아래: 작업 탭 막대(요약·공연·발전차·영향 강습·기록·안내). 표시 항목·범례는 시민 화면과 같은 지도 위 막대.
+       지도는 예측 시각 줄 끝 버튼으로만 접고 펴요(탭을 바꿔도 높이 그대로). 넓은 화면은 그대로. */
+    .m-layers, .m-legend { display: none; }
+    @media (max-width: 640px) {
+      .m-layers { display: flex; position: absolute; top: 10px; right: 10px; z-index: 900; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+      .m-layers label, .m-layers button { display: flex; align-items: center; gap: 5px; height: 36px; padding: 0 9px; font-size: 13px; font-weight: 700; cursor: pointer; background: none; border: 0; white-space: nowrap; }
+      .m-layers > * + * { border-left: 1px solid var(--line-soft); }
+      .m-layers input { width: 15px; height: 15px; margin: 0; accent-color: var(--k-blue); }
+      .m-layers .sw { display: flex; gap: 1px; } .m-layers .sw i { width: 6px; height: 8px; }
+      .m-layers label:not(:has(input:checked)) .sw { opacity: .3; }
+      .m-layers button { font-weight: 500; color: var(--sub); gap: 2px; }
+      .m-layers button[aria-expanded="true"] { color: var(--k-blue); font-weight: 700; }
+      .m-layers button[aria-expanded="true"] svg { transform: rotate(180deg); }
+      .m-legend:not([hidden]) { display: block; position: absolute; top: 52px; right: 10px; width: 232px; z-index: 900; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 9px 11px 8px; font-size: 11.5px; }
+      .m-legend .r { display: grid; grid-template-columns: 46px repeat(3, 1fr); gap: 3px; align-items: center; font-variant-numeric: tabular-nums; }
+      .m-legend .r + .r { margin-top: 5px; }
+      .m-legend .r span { display: flex; flex-direction: column; gap: 1px; color: var(--sub); font-size: 10.5px; }
+      .m-legend .r span i { height: 6px; }
+      .m-legend .u { margin: 2px 0 0 49px; font-size: 10.5px; color: var(--sub); }
+      .m-legend .mk { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; color: var(--sub); font-size: 11px; }
+      .m-legend .mk > span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+      .m-legend .mk .hatch, .m-legend .mk .dots { flex: none; width: 16px; height: 9px; }
+      .m-legend .mk .mk-gen { margin-right: 0; }
+      .m-legend .n { margin-top: 6px; font-size: 10.5px; color: var(--sub); }
+      #layer-warning { top: 56px; left: 10px; right: 10px; }
+      .m-legend:not([hidden]) ~ #layer-warning { display: none; }
+    }
+    .m-nav, .m-body, .m-mapbtn { display: none; }
+    @media (max-width: 640px) {
+      body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+      header.top .inner { height: 52px; padding: 0 12px; gap: 8px; }
+      .to-citizen { padding: 4px 7px; font-size: 12px; }
+      .ws { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .col-left, .col-right { display: none !important; }
+      .col-center { order: 1; flex: 1; min-height: 0; padding: 10px 12px 0; gap: 0; background: #fff; }
+      .col-center .left { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); }
+      .col-center .map-box { flex: 1; min-height: 0; }
+      .col-center #map { height: 100% !important; }
+      body.m-mapmin .col-center .map-box { display: none; }
+      body.m-mapmin .ws { flex: none; }
+      .m-body { display: block; flex: none; height: 132px; overflow-y: auto; padding: 0 12px; -webkit-overflow-scrolling: touch; }
+      body.m-mapmin .m-body { flex: 1; height: auto; }
+      .m-body[data-g="left"] .gtab-panel, .m-body[data-g="right"] .tab-panel { display: none !important; }
+      .m-body .tab-panel, .m-body .gtab-panel { padding: 12px 2px 18px; }
+      .m-body #auto-events { max-height: none; }
+      .m-mapbtn { display: flex; order: 6; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: 4px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; cursor: pointer; }
+      .day-chips { order: 5; }
+      .m-mapbtn svg { transition: transform .2s; }
+      body.m-mapmin .m-mapbtn svg { transform: rotate(180deg); }
+      .m-nav { display: grid; flex: none; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: var(--tint); padding-bottom: env(safe-area-inset-bottom); }
+      .m-nav button { border: 0; border-left: 1px solid var(--line); background: none; min-height: 52px; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11.5px; color: var(--sub); cursor: pointer; }
+      .m-nav button:first-child { border-left: 0; }
+      .m-nav button svg { width: 19px; height: 19px; }
+      .m-nav button[aria-selected="true"] { background: #fff; color: var(--k-blue); font-weight: 700; box-shadow: inset 0 2px 0 var(--k-blue); }
+    }
     /* 11/29 하린: 휴대폰 날짜 고르기는 "오늘 · 내일 · 모레" 작은 글자 탭(예측 시각 줄 오른쪽 끝). 넓은 화면에선 JS가 숨김 */
     .day-chips { display: flex; margin-left: auto; font-size: 12.5px; }
     .day-chips button { border: 0; background: none; padding: 4px 0 4px 9px; min-height: 32px; color: var(--sub); font: inherit; cursor: pointer; white-space: nowrap; }
@@ -476,6 +532,18 @@
     <section class="col col-center" aria-label="지도">
       <div class="left">
         <section class="box map-box" aria-label="확산 지도">
+          <div class="m-layers" role="group" aria-label="표시 항목">
+            <label><input type="checkbox" checked data-for="toggle-noise" />소음<span class="sw"><i style="background:rgba(253,216,53,0.85)"></i><i style="background:rgba(251,140,0,0.8)"></i><i style="background:rgba(198,40,40,0.85)"></i></span></label>
+            <label><input type="checkbox" checked data-for="toggle-exhaust" />배출가스<span class="sw"><i style="background:rgba(206,147,216,0.8)"></i><i style="background:rgba(171,71,188,0.8)"></i><i style="background:rgba(106,27,154,0.85)"></i></span></label>
+            <button type="button" id="m-legend-btn" aria-expanded="false" aria-controls="m-legend">범례<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          </div>
+          <div class="m-legend" id="m-legend" hidden>
+            <div class="r"><b>소음</b><span><i style="background:rgba(253,216,53,0.85)"></i>약 45</span><span><i style="background:rgba(251,140,0,0.8)"></i>중 55</span><span><i style="background:rgba(198,40,40,0.85)"></i>강 65</span></div>
+            <div class="r"><b>배출가스</b><span><i style="background:rgba(206,147,216,0.8)"></i>약 0.002</span><span><i style="background:rgba(171,71,188,0.8)"></i>중 0.01</span><span><i style="background:rgba(106,27,154,0.85)"></i>강 0.05</span></div>
+            <div class="u">이상 · dB(A) / NO₂ ppm</div>
+            <div class="mk"><span><span class="hatch"></span>등급 보류</span><span><span class="dots"></span>소음 계산 불가</span><span><i class="mk-gen"><svg viewBox="0 0 24 16" aria-hidden="true"><rect x="0.5" y="1" width="14" height="9.5" rx="1" fill="#fff"/><path d="M15.5 4h4.2l3.3 3.6V10.5h-7.5z" fill="#fff"/><path class="cut" d="M17 5.4h2.3l2 2.2H17z"/><rect x="0.5" y="10.5" width="22.5" height="1.6" fill="#fff"/><circle class="whl" cx="5" cy="13" r="2.2"/><circle class="whl" cx="18.5" cy="13" r="2.2"/></svg></i>발전차(숫자 = 대수)</span></div>
+            <div class="n">공연·발전차 영향만 계산 (평소 소음·대기 제외)</div>
+          </div>
           <div id="layer-warning"></div>
           <div id="map"></div>
         </section>
@@ -526,10 +594,78 @@
     </aside>
   </div>
 
+  <div class="m-body" id="m-body" data-g="right" aria-live="polite"></div>
+  <nav class="m-nav" role="tablist" aria-label="작업">
+    <button type="button" role="tab" data-m="summary" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3 7 4-14 3 7h4"/></svg>요약</button>
+    <button type="button" role="tab" data-m="events" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>공연</button>
+    <button type="button" role="tab" data-m="trucks" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="12" height="10" rx="1"/><path d="M14 9h4l3 3.5V16h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>발전차</button>
+    <button type="button" role="tab" data-m="lessons" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><circle cx="15" cy="6" r="2"/><path d="M7 12l4-4 3 3"/></svg>영향 강습</button>
+    <button type="button" role="tab" data-m="more" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg>기록·안내</button>
+  </nav>
+  <script>
+    // 11/29 하린: 휴대폰 레이아웃. 왼쪽 작업 칸(공연·발전차·기록·안내)과 오른쪽 요약·영향 강습 칸을 가운데 한 곳(#m-body)으로
+    // 옮겨 아래 탭으로 바꿔 봐요. 원래 탭 버튼을 대신 눌러서 기존 동작(initTabs·gtab)은 그대로 써요. 넓어지면 제자리로 돌려놔요.
+    (() => {
+      const mq = window.matchMedia("(max-width: 640px)");
+      const body = document.getElementById("m-body");
+      const left = document.querySelector(".col-left .scroll");
+      const right = document.querySelector(".col-right .gtab-bar")?.parentElement;
+      const homes = [];
+      const moveIn = () => {
+        if (homes.length) return;
+        for (const el of [...left.children, ...right.querySelectorAll(":scope > .gtab-panel")]) { homes.push([el, el.parentElement, el.nextSibling]); body.appendChild(el); }
+      };
+      const moveOut = () => { for (const [el, p, n] of homes.reverse()) p.insertBefore(el, n && n.parentElement === p ? n : null); homes.length = 0; };
+      const navBtns = [...document.querySelectorAll(".m-nav button")];
+      const clickTab = (sel) => document.querySelector(sel)?.click();
+      let cur = "summary";
+      const showM = (m) => {
+        cur = m;
+        navBtns.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.m === m)));
+        if (m === "summary" || m === "lessons") { body.dataset.g = "right"; clickTab(`.gtab-btn[data-gtab="${m}"]`); }
+        else {
+          body.dataset.g = "left";
+          clickTab(`.tab-btn[data-tab="${m === "more" ? "csv" : m}"]`);
+          if (m === "more") body.querySelectorAll('.tab-panel[data-tab="csv"], .tab-panel[data-tab="info"]').forEach((p) => { p.hidden = false; });
+        }
+        body.scrollTop = 0;
+      };
+      navBtns.forEach((b) => b.addEventListener("click", () => showM(b.dataset.m)));
+      // 지도 접기·펴기: 이 버튼으로만(탭을 바꿔도 그대로)
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "m-mapbtn"; btn.setAttribute("aria-label", "지도 접기");
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5C6773" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>';
+      document.querySelector(".time-box .tb-head")?.appendChild(btn);
+      btn.addEventListener("click", () => {
+        const min = document.body.classList.toggle("m-mapmin");
+        btn.setAttribute("aria-label", min ? "지도 펼치기" : "지도 접기");
+        if (!min) setTimeout(() => window.dispatchEvent(new Event("resize")), 0);
+      });
+      // 지도 위 표시 항목: 원래 체크박스를 대신 눌러요(시민 화면과 같은 방식)
+      document.querySelectorAll(".m-layers input[data-for]").forEach((m) => {
+        const real = document.getElementById(m.dataset.for);
+        if (!real) return;
+        m.addEventListener("change", () => { if (real.checked !== m.checked) { real.checked = m.checked; real.dispatchEvent(new Event("change", { bubbles: true })); } });
+        real.addEventListener("change", () => { m.checked = real.checked; });
+      });
+      const lb = document.getElementById("m-legend-btn"), lg = document.getElementById("m-legend");
+      lb?.addEventListener("click", () => { const open = lg.hidden; lg.hidden = !open; lb.setAttribute("aria-expanded", String(open)); });
+      const apply = () => {
+        if (mq.matches) { moveIn(); showM(cur); }
+        else { moveOut(); document.body.classList.remove("m-mapmin"); clickTab('.gtab-btn[data-gtab="summary"]'); }
+        setTimeout(() => window.dispatchEvent(new Event("resize")), 0);
+      };
+      mq.addEventListener?.("change", apply);
+      // 원래 탭(initTabs)은 모듈이 나중에 켜서, 그 뒤에 한 번 더 맞춰요
+      window.__mSync = () => { if (mq.matches) showM(cur); };
+      window.addEventListener("load", window.__mSync);
+      apply();
+    })();
+  </script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
-  <script type="module" src="./app/station.js?v=20261129-5"></script>
+  <script type="module" src="./app/station.js?v=20261129-6"></script>
   <script>
     // 오른쪽 탭(공연 일정 / 영향 강습)
     document.querySelectorAll(".gtab-btn").forEach((b) => b.addEventListener("click", () => {
