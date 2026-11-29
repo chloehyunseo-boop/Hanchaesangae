@@ -225,6 +225,51 @@
       #layer-warning { top: 56px; left: 10px; right: 10px; }
       .m-legend:not([hidden]) ~ #layer-warning { display: none; }
     }
+    /* 11/29 하린: 휴대폰 지도 위 버튼 조금 작게(확대·축소, 표시 항목 막대) — 시민·공단 같게 */
+    @media (max-width: 640px) {
+      .m-layers label, .m-layers button { height: 32px !important; padding: 0 8px !important; font-size: 12.5px !important; gap: 4px !important; }
+      .m-layers input { width: 14px !important; height: 14px !important; }
+      .m-layers .sw i { width: 5px !important; height: 7px !important; }
+      .m-legend:not([hidden]) { top: 46px !important; }
+      .leaflet-touch .leaflet-control-zoom a, .leaflet-control-zoom a { width: 30px !important; height: 30px !important; line-height: 30px !important; font-size: 17px !important; }
+      #layer-warning { top: 50px !important; }
+    }
+    /* 11/29 하린: 시민 화면 휴대폰도 공단 화면과 같은 구조 — 지도 화면 전체 + 떠 있는 시간 카드 + 아래 판(닫히면 한 줄) + 아래 탭(요약·공연 일정·안내) */
+    .m-nav, .m-body { display: none; }
+    @media (max-width: 640px) {
+      body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+      header.top .inner { height: 52px; padding: 0 12px; gap: 8px; }
+      footer, aside { display: none !important; }
+      main { flex: 1; min-height: 0; display: block; position: relative; padding: 0; max-width: none; }
+      main > .left { position: absolute; inset: 0; border: 0; }
+      .left > .map-box { position: absolute; inset: 0; border: 0; }
+      .left > .map-box #map { height: 100% !important; }
+      .map-box .leaflet-bottom { bottom: var(--ov, 0px); transition: bottom .25s ease; }
+      main > .time-box.m-float { position: absolute; left: 10px; right: 10px; bottom: calc(var(--sheet-h, 64px) + 8px); z-index: 1050; margin: 0; padding: 7px 12px 5px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(218,223,230,.9); border-radius: 8px; box-shadow: 0 2px 10px rgba(10,42,112,.12); transition: bottom .25s ease; }
+      main > .time-box.m-float .h2 { display: none; }
+      main > .time-box.m-float #slider-label { font-size: 15px; }
+      main > .time-box.m-float .tb-head { min-height: 30px; }
+      main > .time-box.m-float .tb-track { margin-top: 2px; }
+      main > .time-box.m-float .ticks { font-size: 10.5px; height: 14px; margin-top: 1px; }
+      main > .time-box.m-float #band-note { font-size: 10.5px; margin-top: 0; }
+      .m-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1100; height: var(--sheet-h, 64px); display: flex; flex-direction: column; background: #fff; border-radius: 12px 12px 0 0; box-shadow: 0 -4px 16px rgba(10,42,112,.12); transition: height .25s ease; overflow: hidden; }
+      main.m-dragging .m-sheet, main.m-dragging > .time-box.m-float, main.m-dragging .leaflet-bottom { transition: none; }
+      .m-grip { flex: none; height: 20px; display: flex; align-items: center; justify-content: center; background: #fff; touch-action: none; cursor: grab; }
+      .m-grip::before { content: ""; width: 36px; height: 4px; border-radius: 2px; background: #C9D0D8; }
+      .m-peek { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 16px 8px; border: 0; background: none; text-align: left; cursor: pointer; touch-action: none; font: inherit; }
+      .m-peek b { flex: none; font-size: 14px; color: var(--k-blue); }
+      .m-peek span { flex: 1; min-width: 0; font-size: 12.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .m-peek svg { flex: none; transition: transform .2s; }
+      .m-sheet.open .m-peek { border-bottom: 1px solid var(--line-soft); }
+      .m-sheet.open .m-peek svg { transform: rotate(180deg); }
+      .m-body { display: block; flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px; background: #fff; overscroll-behavior: contain; }
+      .m-sheet:not(.open) .m-body { display: none; }
+      .m-body .tab-panel { padding: 14px 0 20px; }
+      .m-nav { display: grid; flex: none; grid-template-columns: repeat(3, 1fr); background: #fff; border-top: 1px solid var(--line-soft); padding-bottom: env(safe-area-inset-bottom); }
+      .m-nav button { border: 0; background: none; min-height: 54px; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11.5px; color: var(--sub); cursor: pointer; }
+      .m-nav button svg { width: 19px; height: 19px; }
+      .m-nav button[aria-selected="true"] { color: var(--k-blue); font-weight: 700; box-shadow: inset 0 2px 0 var(--k-blue); }
+    }
     /* 11/29 하린: 휴대폰 날짜 고르기는 "오늘 · 내일 · 모레" 작은 글자 탭(예측 시각 줄 오른쪽 끝). 넓은 화면에선 JS가 숨김 */
     .day-chips { display: flex; margin-left: auto; font-size: 12.5px; }
     .day-chips button { border: 0; background: none; padding: 4px 0 4px 9px; min-height: 32px; color: var(--sub); font: inherit; cursor: pointer; white-space: nowrap; }
@@ -370,7 +415,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
-  <script type="module" src="./app/citizen.js?v=20261129-8"></script>
+  <script type="module" src="./app/citizen.js?v=20261129-10"></script>
   <script>
     // 시간 막대의 채워진 부분(연한 하늘색) 폭을 손잡이 위치에 맞춰요
     (function () {
@@ -384,6 +429,105 @@
       s.addEventListener("input", upd); s.addEventListener("change", upd);
       new MutationObserver(upd).observe(s, { attributes: true, attributeFilter: ["min", "max", "value"] });
       upd();
+    })();
+  </script>
+  <div class="m-body" id="m-body"></div>
+  <nav class="m-nav" role="tablist" aria-label="보기">
+    <button type="button" role="tab" data-m="forecast" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3 7 4-14 3 7h4"/></svg>요약</button>
+    <button type="button" role="tab" data-m="events" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>공연 일정</button>
+    <button type="button" role="tab" data-m="info" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>안내</button>
+  </nav>
+  <script>
+    // 11/29 하린: 시민 화면 휴대폰 — 공단 화면(station.html)과 같은 아래 판. 오른쪽 탭 내용(요약·공연 일정·안내)을 판으로 옮기고
+    // 원래 탭 버튼을 대신 눌러요(initTabs 그대로). 넓어지면 제자리로.
+    (() => {
+      const mq = window.matchMedia("(max-width: 640px)");
+      const body = document.getElementById("m-body");
+      const main = document.querySelector("main");
+      const timeBox = document.querySelector(".left > .time-box");
+      const timeHome = [timeBox.parentElement, timeBox.nextSibling];
+      const mapEl = document.querySelector(".left > .map-box");
+      const panels = [...document.querySelectorAll("aside .tab-panel")];
+      const homes = panels.map((p) => [p, p.parentElement, p.nextSibling]);
+      const navBtns = [...document.querySelectorAll(".m-nav button")];
+      const sheet = document.createElement("div"); sheet.className = "m-sheet";
+      const grip = document.createElement("div"); grip.className = "m-grip"; grip.setAttribute("aria-hidden", "true");
+      const peek = document.createElement("button"); peek.type = "button"; peek.className = "m-peek";
+      peek.innerHTML = '<b></b><span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5C6773" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>';
+      let cur = "forecast", level = 0, open = false, lastOv = 0;
+      const minH = () => grip.offsetHeight + peek.offsetHeight;
+      const cardH = () => timeBox.offsetHeight + 10;
+      const maxH = () => Math.max(minH(), main.clientHeight - cardH() - 64);
+      const midH = () => Math.min(maxH(), Math.max(minH() + 80, Math.round(main.clientHeight * 0.48)));
+      const hOf = (l) => (l === 0 ? minH() : l === 1 ? midH() : maxH());
+      const applyH = (h) => { main.style.setProperty("--sheet-h", `${h}px`); mapEl.style.setProperty("--ov", `${h + cardH() + 6}px`); };
+      const keepCenter = () => {
+        const m = window.__stationMap; if (!m) return;
+        const ov = parseFloat(mapEl.style.getPropertyValue("--ov")) || 0;
+        const d = ov - lastOv; lastOv = ov;
+        if (Math.abs(d) > 1) m.panBy([0, d / 2], { animate: true, duration: 0.25 });
+      };
+      const setLevel = (l) => { level = l; open = l > 0; sheet.classList.toggle("open", open); applyH(hOf(l)); keepCenter(); peek.setAttribute("aria-expanded", String(open)); if (!open) body.scrollTop = 0; };
+      const layout = () => { applyH(hOf(level)); keepCenter(); };
+      const TITLES = { forecast: "요약", events: "공연 일정", info: "안내" };
+      const txt = (el) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
+      const peekText = () => {
+        if (cur === "forecast") return txt(document.querySelector("#forecast-sentences > div")) || "계산 중";
+        if (cur === "events") {
+          const day = document.querySelector("#auto-events section.day");
+          return day ? `${txt(day.querySelector(".day-head b"))} 공연 ${day.querySelectorAll(".ev").length}개` : (txt(document.querySelector("#auto-events")) || "공연 일정");
+        }
+        return "계산 근거 · 단계의 의미 · 지도 무늬";
+      };
+      let q = false;
+      const updatePeek = () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; peek.querySelector("b").textContent = TITLES[cur]; peek.querySelector("span").textContent = peekText(); }); };
+      const showM = (m) => {
+        cur = m;
+        navBtns.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.m === m)));
+        document.querySelector(`.tab-btn[data-tab="${m}"]`)?.click();
+        body.scrollTop = 0; updatePeek();
+      };
+      navBtns.forEach((b) => b.addEventListener("click", () => showM(b.dataset.m)));
+      let justDragged = 0, drag = null, ty = null;
+      peek.addEventListener("click", () => { if (Date.now() - justDragged > 300) setLevel(open ? 0 : 1); });
+      grip.addEventListener("click", () => { if (Date.now() - justDragged > 300) setLevel(open ? 0 : 1); });
+      sheet.addEventListener("pointerdown", (e) => { if (e.target.closest(".m-grip, .m-peek")) { drag = { y: e.clientY, h: sheet.offsetHeight, moved: false }; main.classList.add("m-dragging"); sheet.setPointerCapture?.(e.pointerId); } });
+      sheet.addEventListener("pointermove", (e) => { if (!drag) return; const dy = drag.y - e.clientY; if (Math.abs(dy) > 4) drag.moved = true; applyH(Math.min(maxH(), Math.max(minH(), drag.h + dy))); });
+      const endDrag = () => {
+        if (!drag) return; main.classList.remove("m-dragging");
+        if (drag.moved) { justDragged = Date.now(); const h = sheet.offsetHeight; let best = 0; [0, 1, 2].forEach((l) => { if (Math.abs(hOf(l) - h) < Math.abs(hOf(best) - h)) best = l; }); setLevel(best); }
+        drag = null;
+      };
+      sheet.addEventListener("pointerup", endDrag); sheet.addEventListener("pointercancel", endDrag);
+      sheet.addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
+      sheet.addEventListener("touchmove", (e) => {
+        if (ty === null || drag) return;
+        const dy = ty - e.touches[0].clientY;
+        if (!open && dy > 8) { e.preventDefault(); setLevel(1); ty = null; }
+        else if (open && body.scrollTop <= 0 && dy < -24) { e.preventDefault(); setLevel(0); ty = null; }
+      }, { passive: false });
+      sheet.addEventListener("wheel", (e) => {
+        if (!open && e.deltaY > 0) { e.preventDefault(); setLevel(1); }
+        else if (open && body.scrollTop <= 0 && e.deltaY < -20) { e.preventDefault(); setLevel(0); }
+      }, { passive: false });
+      new MutationObserver(updatePeek).observe(document.querySelector("aside") , { childList: true, subtree: true, characterData: true });
+      new MutationObserver(updatePeek).observe(body, { childList: true, subtree: true, characterData: true });
+      const mount = () => {
+        timeBox.classList.add("m-float"); main.appendChild(timeBox);
+        for (const p of panels) body.appendChild(p);
+        sheet.append(grip, peek, body); main.appendChild(sheet); layout(); showM(cur);
+      };
+      const unmount = () => {
+        timeBox.classList.remove("m-float"); timeHome[0].insertBefore(timeBox, timeHome[1] && timeHome[1].parentElement === timeHome[0] ? timeHome[1] : null);
+        for (const [p, par, nx] of homes) par.insertBefore(p, nx && nx.parentElement === par ? nx : null);
+        document.querySelector(".m-nav").insertAdjacentElement("beforebegin", body); sheet.remove();
+      };
+      const apply = () => { if (mq.matches) { if (!sheet.isConnected) mount(); } else if (sheet.isConnected) unmount(); setTimeout(() => window.dispatchEvent(new Event("resize")), 0); };
+      window.__mSync = () => { if (mq.matches) { showM(cur); if (sheet.isConnected) layout(); } };
+      window.addEventListener("resize", () => { if (mq.matches && sheet.isConnected) layout(); });
+      if (window.ResizeObserver) new ResizeObserver(() => { if (mq.matches && sheet.isConnected) layout(); }).observe(timeBox);
+      mq.addEventListener?.("change", apply);
+      apply();
     })();
   </script>
   <script>

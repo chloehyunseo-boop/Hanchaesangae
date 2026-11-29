@@ -13,17 +13,17 @@
 //  - 풍향·풍속 직접 설정 없음 — 기상청 예보만 써요.
 //  - 장소별 보기(파란 점) 없음 — 사용자 요청으로 뺌(포크 세션 결정, decisions.md 참고).
 
-import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-8";
+import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-10";
 import {
   PARK_CENTER, NOISE_PALETTE, EXHAUST_PALETTE, CanvasCellLayer, createGridWorker,
   hourSlotIso, weatherKey, toEngineWeather, hourSlotDate, kstParts, formatSlotLabel, loadCommonData,
   buildRealEventStageSources, buildCitizenGeneratorSources, listTodaysRealEvents,
   allCellsUnknown, uniformUnknownMessage, setupWeatherFreshness, initTabs,
-} from "./shared.js?v=20261129-8";
-import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-8"; // 11/28: 공연 일정 수집 실패·멈춤 안내
-import { ContourCellLayer } from "./contour_layer.js?v=20261129-8"; // 디자인 사본: 블러 대신 등치선 면
-import { setupDaySlider } from "./day_slider.js?v=20261129-8"; // 11/28: 휴대폰에서 시간 막대 하루씩
-import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-8"; // 11/28: 지도에 발전차 위치
+} from "./shared.js?v=20261129-10";
+import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-10"; // 11/28: 공연 일정 수집 실패·멈춤 안내
+import { ContourCellLayer } from "./contour_layer.js?v=20261129-10"; // 디자인 사본: 블러 대신 등치선 면
+import { setupDaySlider } from "./day_slider.js?v=20261129-10"; // 11/28: 휴대폰에서 시간 막대 하루씩
+import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-10"; // 11/28: 지도에 발전차 위치
 import { generatorActivityAtHour } from "../engine/combine.js";
 import { stageActiveMinutes } from "../engine/noise.js";
 
@@ -153,6 +153,7 @@ function getPlaceSeries() {
 async function main() {
   await loadData();
   initTabs({ defaultTab: "forecast" });
+  window.__mSync?.(); // 11/29: 휴대폰 아래 탭 상태로 다시 맞춤(citizen.html)
 
   // 11/27 하린 지시: 발전차 대수를 가정값으로 자동 채운다는 걸 화면에 명시
   const genNote = document.getElementById("generator-count-note");
@@ -160,6 +161,8 @@ async function main() {
   if (genNote && genNoteText) genNote.textContent = genNoteText;
 
   const map = L.map("map", { center: [PARK_CENTER.lat, PARK_CENTER.lon], zoom: 15, zoomSnap: 0.25 }); // 디자인 사본: 0.25 단위 확대로 공원이 꽉 차게
+  window.__stationMap = map; // 11/29: 휴대폰 아래 판이 오르내릴 때 보이는 지도 가운데 유지(citizen.html)
+  window.__mSync?.();
   // OpenFreeMap Bright(MapLibre 벡터타일) — maplibre-gl-leaflet로 Leaflet 지도 위에 올림(11/27).
   L.maplibreGL({
     style: "https://tiles.openfreemap.org/styles/bright",
