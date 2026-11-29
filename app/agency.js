@@ -21,7 +21,7 @@ import {
   hourSlotIso, weatherKey, toEngineWeather, hourSlotDate, formatSlotLabel, loadCommonData,
   buildDemoStageSources, kstParts, allCellsUnknown, uniformUnknownMessage,
   buildGeneratorSourcesFromTruckRecords, localInputToIso,
-} from "./shared.js?v=20261129-6";
+} from "./shared.js?v=20261129-7";
 
 const NUM_HOURS = 72;
 const STORAGE_KEY = "olpak_agency_trucks_v1";

@@ -482,12 +482,10 @@
         <div class="tab-panel" data-tab="events">
           <div class="w-sec">
             <div class="w-head"><h3>공연 일정</h3><span class="spacer"></span><small class="w-meta">앞으로 2주</small></div>
-            <p class="w-note">홈페이지 일정 자동 반영 + 직접 추가한 공연. 날짜를 누르면 지도가 그날로 이동.</p>
             <div id="auto-events"></div>
           </div>
           <div class="w-sec">
           <div class="w-head"><h3>공연 추가</h3><span class="spacer"></span><button type="button" class="btn" id="add-event">추가</button></div>
-          <p class="w-note">자동 수집에 없거나 시작 시각이 없는 공연. 소요를 비우면 3시간(옥외 21:30 중 먼저). 셋업 시작을 넣으면 이 공연 발전차는 그때부터 가동.</p>
           <table class="cards" id="event-table"><thead><tr><th>공연명</th><th>위치</th><th>날짜</th><th>시작 시각</th><th>소요(분)</th><th>셋업 시작</th><th></th></tr></thead><tbody id="event-rows"></tbody></table>
           </div>
         </div>
@@ -735,7 +733,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
-  <script type="module" src="./app/station.js?v=20261129-6"></script>
+  <script type="module" src="./app/station.js?v=20261129-7"></script>
   <script>
     // 오른쪽 탭(공연 일정 / 영향 강습)
     document.querySelectorAll(".gtab-btn").forEach((b) => b.addEventListener("click", () => {
