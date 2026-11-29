@@ -1,6 +1,6 @@
-// 11/27 하린 확인: 공단 화면 시안 B(station_design_b.html + app/station_design.js)를 그대로 옮겨 왔어요. 계산 로직은 그대로.
+// 11/27 하린 확인: 기관 화면 시안 B(station_design_b.html + app/station_design.js)를 그대로 옮겨 왔어요. 계산 로직은 그대로.
 // 바뀐 것: 등치선 면 레이어, 지도 위 범례 상자 제거(오른쪽 표시 항목), 처음 지도 맞춤, 시간 눈금, 공연 일정 날짜·목록형.
-// app/station.js — 공단 화면 "최종판"(station.html). 11/26 친구 요청: 체크박스로 "가정"하던
+// app/station.js — 기관 화면 "최종판"(station.html). 11/26 친구 요청: 체크박스로 "가정"하던
 // app/agency.js(데모 성격이 있던 부분)는 그대로 두고, 공연 일정이 자동(또는 정확한 수동
 // 입력)으로 돌아가는 화면을 새로 만들었어요. 지도·격자 계산은 app/shared.js를 그대로 빌려
 // 써서(citizen.js·main.js와 같은 엔진, CLAUDE.md 4번) 로직이 갈라지지 않아요.
@@ -11,10 +11,10 @@
 //    buildManualEventStageSources, citizen.js와 같은 함수 재사용).
 //  - "공연 일정 — 수동 입력" 표가 이제 실제 지도 계산에 들어가요(agency.js에선 "보기+입력"만
 //    했었음, CLAUDE.md §5의 남은 숙제를 여기서 마무리).
-//  - 풍향·풍속 직접 설정 없음(사용자 11/26 결정 — 공단 화면도 실제 예보만 써요).
+//  - 풍향·풍속 직접 설정 없음(사용자 11/26 결정 — 기관 화면도 실제 예보만 써요).
 //  - 발전차 입력·CSV·영향 강습 목록은 agency.js와 똑같아요(이건 데모가 아니라 진짜 운영 도구예요).
 
-import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-10";
+import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-11";
 import { generatorActivityAtHour } from "../engine/combine.js";
 import { stageActiveMinutes } from "../engine/noise.js";
 import { placeCellState, nearestPlace } from "../engine/place_view.js";
@@ -24,15 +24,15 @@ import {
   buildRealEventStageSources, buildManualEventStageSources, buildCitizenGeneratorSources,
   listTodaysRealEvents, kstParts, allCellsUnknown, uniformUnknownMessage, setupWeatherFreshness,
   buildGeneratorSourcesFromTruckRecords, localInputToIso, initTabs,
-} from "./shared.js?v=20261129-10";
-import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-10"; // 11/28: 공연 일정 수집 실패·멈춤 안내
-import { ContourCellLayer } from "./contour_layer.js?v=20261129-10";
-import { setupDaySlider } from "./day_slider.js?v=20261129-10"; // 11/28: 휴대폰에서 시간 막대 하루씩
-import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-10"; // 11/28: 지도에 발전차 위치
+} from "./shared.js?v=20261129-11";
+import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-11"; // 11/28: 공연 일정 수집 실패·멈춤 안내
+import { ContourCellLayer } from "./contour_layer.js?v=20261129-11";
+import { setupDaySlider } from "./day_slider.js?v=20261129-11"; // 11/28: 휴대폰에서 시간 막대 하루씩
+import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-11"; // 11/28: 지도에 발전차 위치
 import { buildRealEventGeneratorSources, defaultGeneratorCount, generatorPosition, venueOfSite } from "../engine/event_generators.js";
 
 const NUM_HOURS = 72;
-// 11/28 최종 점검: 공연명·장소는 공단 홈페이지 글(자동 수집)이나 공단 직원이 입력한 글이라 그대로 innerHTML에
+// 11/28 최종 점검: 공연명·장소는 기관 홈페이지 글(자동 수집)이나 기관 직원이 입력한 글이라 그대로 innerHTML에
 // 넣으면 '<오페라의 유령>'처럼 꺾쇠가 든 이름이 깨지거나 스크립트가 실행돼요. 화면에 넣기 전에 이스케이프해요.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -100,16 +100,16 @@ function isoToLocalInput(iso) {
   const mm = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", minute: "2-digit" }).format(new Date(iso)).padStart(2, "0");
   return `${y}-${m}-${d}T${h}:${mm}`;
 }
-/** 오늘부터 2주 안의 공연(자동 수집 + 공단이 추가한 공연), 날짜마다 하나씩. */
+/** 오늘부터 2주 안의 공연(자동 수집 + 기관이 추가한 공연), 날짜마다 하나씩. */
 function eventOccurrences() {
   const out = [];
   const start = hourSlotDate(0);
   for (let i = 0; i < OCC_DAYS; i++) {
     const day = ymdKst(new Date(start.getTime() + i * 86400e3));
     for (const ev of state.events?.공연 ?? []) {
-      if (ev.출처 !== "공단일정페이지" || !ev.기간시작 || !ev.기간끝 || day < ev.기간시작 || day > ev.기간끝) continue;
+      if (ev.출처 !== "기관일정페이지" || !ev.기간시작 || !ev.기간끝 || day < ev.기간시작 || day > ev.기간끝) continue;
       if (Array.isArray(ev.공연요일) && !ev.공연요일.includes(weekdayOfYmd(day))) continue;
-      out.push({ key: `auto|${ev.공단일정번호 ?? ev.title}|${ev.site}|${day}`, kind: "auto", ev, day, site: ev.site, title: ev.title, 시작: ev.일자별시작?.[day] ?? null, 셋업: null });
+      out.push({ key: `auto|${ev.기관일정번호 ?? ev.title}|${ev.site}|${day}`, kind: "auto", ev, day, site: ev.site, title: ev.title, 시작: ev.일자별시작?.[day] ?? null, 셋업: null });
     }
     for (const ev of state.manualEvents) {
       if (!(ev.title && ev.site && ev.날짜 && ev.시작) || ev.날짜 !== day) continue;
@@ -164,9 +164,9 @@ function buildStageSources(hourIso) {
   return [...auto, ...manual];
 }
 // 11/27: 하린이 shared.js의 buildCitizenGeneratorSources를 "모름 표시" 대신 공연 일정 →
-// 발전차 기본 대수 자동 생성(engine/event_generators.js)으로 바꿨어요 — 공단이 직접 입력한
+// 발전차 기본 대수 자동 생성(engine/event_generators.js)으로 바꿨어요 — 기관이 직접 입력한
 // 트럭(state.trucks)이 그 공연장·날짜엔 우선하고, 없는 곳만 기본 대수(KSPO DOME 5대, 나머지
-// 1대)로 자동 채워져요. 공단 화면(station.js)에서 직접 추가한 "수동 입력" 공연은 아직 이
+// 1대)로 자동 채워져요. 기관 화면(station.js)에서 직접 추가한 "수동 입력" 공연은 아직 이
 // 자동 생성 대상이 아니에요(발전차는 위 트럭 표에 직접 입력해 주세요) — events.공연(자동
 // 수집)만 대상이에요.
 function buildGeneratorSources(hourIso) {
@@ -175,7 +175,7 @@ function buildGeneratorSources(hourIso) {
     events: state.events, truckRecords: records, noGeneratorDays: state.noGeneratorDays,
     siteByName: state.siteByName, assumptions: state.assumptions, hourIso,
   });
-  // 11/28: 공단이 추가한 공연도 홈페이지 공연처럼 기본 대수 발전차를 넣어요(셋업 시각이 있으면 그때부터).
+  // 11/28: 기관이 추가한 공연도 홈페이지 공연처럼 기본 대수 발전차를 넣어요(셋업 시각이 있으면 그때부터).
   // 그 공연장·날짜에 발전차를 직접 입력했거나 '사용 안 함'이면 넣지 않아요(입력값 우선).
   const entered = new Set(records.map((r) => `${r.site}|${r.날짜}`));
   const noGen = new Set(state.noGeneratorDays.filter((r) => r.site && r.날짜).map((r) => `${r.site}|${r.날짜}`));
@@ -187,7 +187,7 @@ function buildGeneratorSources(hourIso) {
     if (!n || !feature) continue;
     const pos = generatorPosition(o.site, feature, state.assumptions);
     const time = occurrenceTime(o);
-    const 대수근거 = state.assumptions.발전차_기본대수?.공연장별?.[venueOfSite(o.site)] ? "공단확인값" : "확인된최소";
+    const 대수근거 = state.assumptions.발전차_기본대수?.공연장별?.[venueOfSite(o.site)] ? "기관확인값" : "확인된최소";
     for (let i = 0; i < n; i++) manual.push({ lat: pos.lat, lon: pos.lon, 위치출처: pos.위치출처, site: o.site, 정보출처: "공연일정자동_대수가정", 대수근거, time });
   }
   return [...base, ...manual];
@@ -500,7 +500,7 @@ function renderManualEventsTable(onChange) {
   // 같이 들어있어서 "공연 위치" 목록에 섞여 나왔어요 — 공연 위치가 아니라서 빼요.
   // 11/29 하린: 공연 추가 위치는 공연장만. 주거지·강습 영향(수영장)은 공연장이 아니라 빼고,
   // K아트홀(11/27 제외)·테니스경기장·벨로드롬(공연 여부 미확인, 계산 대상 아님)도 뺐어요.
-  // 야외는 소음이 무대에서 나오니 값은 무대 이름(site.geojson 음원 점, 공단 일정 자동 매칭과 같음)으로
+  // 야외는 소음이 무대에서 나오니 값은 무대 이름(site.geojson 음원 점, 기관 일정 자동 매칭과 같음)으로
   // 저장하고, 보이는 이름만 공연장 이름으로 줄여요. 평화의광장은 무대 A·B를 골라요(CLAUDE.md §6).
   const VENUE_CHOICES = [
     ["KSPO DOME", "KSPO DOME"],
@@ -660,7 +660,7 @@ function pt(name) {
 }
 
 // ---------------------------------------------------------------------------
-// 공단용 요약(시안 B, 하린 11/27). 새 계산 없이 이미 있는 결과만 모아서 보여줘요:
+// 기관용 요약(시안 B, 하린 11/27). 새 계산 없이 이미 있는 결과만 모아서 보여줘요:
 //  ① 이 시각 현황(진행 공연·가동 발전차·영향 강습 수) ② 주요 장소 8곳 단계 ③ 앞으로 72시간 문장 예측.
 // 해결책·조치 권고는 넣지 않아요(CLAUDE.md 규칙 4).
 let summarySeries = null; // 72시간 장소 시리즈(입력이 바뀌면 비움)

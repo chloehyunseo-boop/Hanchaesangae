@@ -1,8 +1,8 @@
-// app/agency.js — 공단 화면(agency.html). 로드맵 M3 11/24 "친구" 담당:
-// "공단 화면(영향 강습, 예보 기록 CSV)", 완료기준 "공단 화면 동작".
-// CLAUDE.md 4번: 공단 화면 = 시민 화면과 같은 엔진 + 영향 강습 목록 + 공연 일정(자동) + 예보 기록 CSV.
+// app/agency.js — 기관 화면(agency.html). 로드맵 M3 11/24 "친구" 담당:
+// "기관 화면(영향 강습, 예보 기록 CSV)", 완료기준 "기관 화면 동작".
+// CLAUDE.md 4번: 기관 화면 = 시민 화면과 같은 엔진 + 영향 강습 목록 + 공연 일정(자동) + 예보 기록 CSV.
 //
-// 시민 화면(main.js)과 다른 점: 발전차를 "대수"로 뭉뚱그리지 않고, 공단이 공연마다 실제로
+// 시민 화면(main.js)과 다른 점: 발전차를 "대수"로 뭉뚱그리지 않고, 기관이 공연마다 실제로
 // 아는 발전차 정보(위치·발전기 수·인증 등급·엔진 출력)를 한 대씩 입력해요(하린 11/24 지시
 // 3번). 모르는 값은 비워두면 v2 대표모델 가정값이 쓰이고 '가정' 꼬리표가 붙어요.
 //
@@ -11,7 +11,7 @@
 // 자료가 들어오면 바로 동작하도록 만들어 뒀지만, 지금은 "자료 없음"으로 보여요.
 //
 // 입력(발전차 목록)은 서버에 안 보내고 이 브라우저에만 저장돼요(localStorage) — 로드맵
-// 문서의 "공단 화면 입력은 그 브라우저에만 저장되는 시연 기능" 설명 그대로예요.
+// 문서의 "기관 화면 입력은 그 브라우저에만 저장되는 시연 기능" 설명 그대로예요.
 
 import { skyCodeToName, stabilityFromForecast } from "../engine/plume.js";
 import { placeCellsForHour, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js";
@@ -21,7 +21,7 @@ import {
   hourSlotIso, weatherKey, toEngineWeather, hourSlotDate, formatSlotLabel, loadCommonData,
   buildDemoStageSources, kstParts, allCellsUnknown, uniformUnknownMessage,
   buildGeneratorSourcesFromTruckRecords, localInputToIso,
-} from "./shared.js?v=20261129-10";
+} from "./shared.js?v=20261129-11";
 
 const NUM_HOURS = 72;
 const STORAGE_KEY = "olpak_agency_trucks_v1";
@@ -35,7 +35,7 @@ const state = {
   volumePreset: "기본",
   trucks: loadTrucks(), // [{id, site, 발전기수:number|null, 인증등급:"모름"|"인증"|"비인증", 엔진출력_kW:number|null, 시작시각:"YYYY-MM-DDTHH:mm"|null, 셋업시작:"YYYY-MM-DDTHH:mm"|null}]
   noGeneratorDays: loadList(NOGEN_STORAGE_KEY), // [{id, site, 날짜:"YYYY-MM-DD"}] — '발전차 사용 안 함'(하린 11/27)
-  manualEvents: loadManualEvents(), // [{id, title, site, 날짜, 시작, 소요분}] — 공단 화면에서 직접 입력(11/25)
+  manualEvents: loadManualEvents(), // [{id, title, site, 날짜, 시작, 소요분}] — 기관 화면에서 직접 입력(11/25)
   배출시나리오_기본값: "인증", // 트럭의 인증등급이 "모름"일 때 쓰는 값(하린 11/24 지시: 비인증 비교 보기)
   windOverride: null,
   cellCache: new Map(),
@@ -64,7 +64,7 @@ function saveList(key, list) {
   try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* 저장 안 돼도 화면은 동작 */ }
 }
 
-// '발전차 사용 안 함' 표 (하린 11/27). 공단 화면 지도 계산에는 영향 없음(공단 화면은 입력한
+// '발전차 사용 안 함' 표 (하린 11/27). 기관 화면 지도 계산에는 영향 없음(기관 화면은 입력한
 // 발전차만 계산) — 시민 화면에 내보낼 파일(generator_inputs.json의 `미사용`)에만 들어가요.
 function renderNoGenTable() {
   const tbody = document.getElementById("nogen-rows");
@@ -211,7 +211,7 @@ function renderTruckTable(onChange) {
 }
 
 // ---------------------------------------------------------------------------
-// 공연 일정 — 로드맵 11/23 몫("공연 일정 자동(공단 API)+수동 입력", 11/24까지 놓쳤던 걸
+// 공연 일정 — 로드맵 11/23 몫("공연 일정 자동(기관 API)+수동 입력", 11/24까지 놓쳤던 걸
 // 11/25에 추가). 자동 수집(scripts/update-events.mjs → data/events.json)은 읽기 전용으로
 // 보여주고, 시작 시각·장소가 안 잡힌 것(CLAUDE.md 5번 "시작 시각 없으면 수동 입력")은
 // 발전차 입력과 같은 방식(localStorage)으로 사람이 채워 넣을 수 있게 해요.
@@ -229,15 +229,15 @@ function renderAutoEvents(events) {
   }
   el.innerHTML = list.map((e) => {
     const flagsText = e.flags?.length ? ` — ${e.flags.join("·")}(확인 필요)` : "";
-    // 출처가 둘이에요(11/25) — "공단API"(과거 기록)는 날짜 하루+시작시각, "공단일정페이지"
-    // (앞으로 있을 공연, 공단 홈페이지에서 긁어옴)는 날짜 범위+원문 시간 텍스트예요.
-    // 11/26: "공단일정페이지" 쪽은 원문에서 날짜별 시작시각을 뽑을 수 있으면(일자별시작,
+    // 출처가 둘이에요(11/25) — "기관API"(과거 기록)는 날짜 하루+시작시각, "기관일정페이지"
+    // (앞으로 있을 공연, 기관 홈페이지에서 긁어옴)는 날짜 범위+원문 시간 텍스트예요.
+    // 11/26: "기관일정페이지" 쪽은 원문에서 날짜별 시작시각을 뽑을 수 있으면(일자별시작,
     // engine/events.js의 parseDailyStartTimes) 그걸 같이 보여줘요 — 요일 묶음이라 전부
     // 못 뽑을 때도 있어서(예: "수목금 19시 30분"), 뽑힌 날짜만 보여주고 나머진 원문 그대로예요.
     const dailyTimesText = e.일자별시작 && Object.keys(e.일자별시작).length
       ? ` [${Object.entries(e.일자별시작).map(([날짜, 시각]) => `${날짜} ${시각}`).join(", ")}]`
       : "";
-    const whenText = e.출처 === "공단일정페이지"
+    const whenText = e.출처 === "기관일정페이지"
       ? `${e.기간시작 ?? "날짜 미확인"}~${e.기간끝 ?? "?"} (${e.원본시간텍스트 ?? "시간 미확인"})${dailyTimesText}`
       : `${e.날짜 ?? "날짜 미확인"} ${e.시작 ?? "시작시각 미확인"}`;
     return `<div>[${e.출처}] ${e.title} · ${e.site ?? "장소 미확인"} · ${whenText}${flagsText}</div>`;
@@ -356,7 +356,7 @@ function pt(name) {
 
 // ---------------------------------------------------------------------------
 // 예보 기록 CSV — 주요 장소 8곳 × 72시간 × 2레이어를 표로 만들어 내려받아요(로드맵
-// "공단 화면: 예보 기록 CSV").
+// "기관 화면: 예보 기록 CSV").
 // ---------------------------------------------------------------------------
 async function buildForecastCsv() {
   const places = DEFAULT_PLACE_NAMES.map((name) => ({ name, ...pt(name) })).filter((p) => p.lat !== undefined);

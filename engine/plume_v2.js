@@ -46,7 +46,7 @@ export const V2_ASSUMPTIONS = Object.freeze({
   }),
 });
 
-/** 배출 시나리오: 공단이 발전기 인증 등급을 모를 때 쓰는 기본값. 시민 지도 기본은 "인증"(하린 결정 11/23). */
+/** 배출 시나리오: 기관이 발전기 인증 등급을 모를 때 쓰는 기본값. 시민 지도 기본은 "인증"(하린 결정 11/23). */
 export const EMISSION_SCENARIOS_V2 = ["인증", "비인증"];
 
 const finite = (v) => typeof v === "number" && Number.isFinite(v);

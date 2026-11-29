@@ -1,7 +1,7 @@
 // 11/27 하린 확인: 디자인 시안(case_design.html + app/case_design.js)을 그대로 옮겨 왔어요. 계산 로직은 그대로.
 // app/case.js — 사례 재현 화면(case.html), 하린 라인 (로드맵 11/26 "2024-10-12 재현 데모 모드").
 //
-// 시민 지도(main.js)·공단 화면(agency.js)은 건드리지 않고, 같은 부품(shared.js의 지도 칸 그리기·
+// 시민 지도(main.js)·기관 화면(agency.js)은 건드리지 않고, 같은 부품(shared.js의 지도 칸 그리기·
 // 색·Web Worker, engine/ 계산)을 그대로 빌려 써요. 다른 점은 입력뿐이에요:
 //  - 날씨: 예보(weather.json)가 아니라 그날 실제 관측(data/case_20241012.json ← ASOS 서울)
 //  - 공연: 자동 수집이 아니라 그날 실제 공연 3개(docs/사례_20241012_공연시각.md)
@@ -16,8 +16,8 @@ import { placeCellState } from "../engine/place_view.js";
 import {
   PARK_CENTER, NOISE_PALETTE, CanvasCellLayer, createGridWorker, loadCommonData,
   buildDemoStageSources, allCellsUnknown, uniformUnknownMessage, initTabs,
-} from "./shared.js?v=20261129-10";
-import { ContourCellLayer } from "./contour_layer.js?v=20261129-10";
+} from "./shared.js?v=20261129-11";
+import { ContourCellLayer } from "./contour_layer.js?v=20261129-11";
 
 const HOURS = [16, 17, 18, 19, 20, 21];
 const DEFAULT_HOUR = 18;
@@ -160,7 +160,7 @@ async function main() {
     fetch("./data/case_20241012.json").then((r) => r.json()),
   ]);
   Object.assign(state, { siteByName, concaweData, caseData, assumptions });
-  document.getElementById("lw-note").textContent = "가정값(야외: 공단 65dB 기준 역산, 실내: 최대 음량 100dB(A)와 유사 구조 지붕·벽 시험값)";
+  document.getElementById("lw-note").textContent = "가정값(야외: 기관 65dB 기준 역산, 실내: 최대 음량 100dB(A)와 유사 구조 지붕·벽 시험값)";
 
   const computeHourInWorker = createGridWorker();
   const map = L.map("map", { center: [PARK_CENTER.lat, PARK_CENTER.lon], zoom: 15 });

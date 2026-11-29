@@ -1,4 +1,4 @@
-"""data/raw의 공단 강좌정보 CSV 2개 → data/lessons.json (하린 라인, 11/24)
+"""data/raw의 기관 강좌정보 CSV 2개 → data/lessons.json (하린 라인, 11/24)
 실행: python3 scripts/build_lessons.py
 - 올림픽수영장 강좌정보(공공데이터포털 15101610): 전부 '올림픽수영장' 위치로 봐요(파일에 장소 열이 없음 — 가정).
   이 파일은 열이 한 칸 밀려 있어요: '시작일자' 칸에 "시작~끝" 기간, '종료일자' 칸에 시작일이 들어 있어요.
@@ -56,7 +56,7 @@ for v in sorted(out.values(), key=lambda x: (x["name"], tuple(x["요일"]), x["�
 out = {i: b for i, b in enumerate(b for bs in merged.values() for b in bs)}
 lessons = sorted(out.values(), key=lambda x: (x["site"], x["기간시작"], x["시작"], x["name"]))
 doc = {
-    "_설명": "영향 강습 목록용 강좌 시간표. scripts/build_lessons.py가 data/raw의 공단 CSV로 만들어요. 손으로 고치지 마세요.",
+    "_설명": "영향 강습 목록용 강좌 시간표. scripts/build_lessons.py가 data/raw의 기관 CSV로 만들어요. 손으로 고치지 마세요.",
     "_가정": ["장소 열이 없어 수영장 파일 전체=올림픽수영장, 테니스=올림픽공원 테니스경기장으로 봄",
              "3시간 이상 시간대는 이용권으로 보고 뺌", "'(토)'처럼 괄호 친 요일도 포함(뜻 미확인)",
              "기간끝 9999-12-31 = 종료일 없음(계속 운영). 화면은 기간시작~기간끝 안의 날짜만 써야 해요"],

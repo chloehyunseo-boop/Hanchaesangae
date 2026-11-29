@@ -1,5 +1,5 @@
 // 발전차 셋업 시작 시각(time.setupStart) 판정 검증 (하린 라인, 11/26). 실행: node validation/generator_setup_test.mjs
-// 근거: 공단 답변(2026-11-26) "발전차는 무대가 설치됨과 동시에 사용, 셋업 일정에 따라 상이".
+// 근거: 기관 답변(2026-11-26) "발전차는 무대가 설치됨과 동시에 사용, 셋업 일정에 따라 상이".
 import { generatorActivityAtHour, computeExhaustCell } from "../engine/combine.js";
 
 let fails = 0;

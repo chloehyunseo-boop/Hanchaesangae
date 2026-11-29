@@ -1,5 +1,5 @@
 // 발전차 대수 민감도 (하린 라인, 11/27 다시 설계)
-// 확인하려는 것: "공단 확인값이 없는 공연장의 발전차를 1대로 잡은 가정이 결과를 얼마나 바꾸나".
+// 확인하려는 것: "기관 확인값이 없는 공연장의 발전차를 1대로 잡은 가정이 결과를 얼마나 바꾸나".
 // 방법: 공연장마다 따로, 그 공연장 공연이 실제로 있는 날(data/events.json)의 실제 시작 시각으로
 //   1/3/5대를 바꿔 봐요(가동 = 시작 2시간 전 ~ 종료, 엔진 규칙 그대로). 날씨는 두 가지:
 //   (가) 그날 실제 기상청 단기예보(data/weather.json), (나) 바람 16조건(8방향 × 1.5m/s F, 3m/s D) 중 최댓값.
@@ -20,7 +20,7 @@ const DAY = process.argv[2] ?? "2026-11-28";
 const hours = Array.from({ length: 24 }, (_, h) => `${DAY}T${String(h).padStart(2, "0")}:00:00+09:00`);
 const RANK = { 기준미만: 0, 약: 1, 중: 2, 강: 3 };
 const withCount = (n) => ({ ...assumptions, 발전차_기본대수: { ...assumptions.발전차_기본대수, 확인안된_공연장: n } });
-const evOnly = (sites) => ({ 공연: events.공연.filter((e) => e.출처 === "공단일정페이지" && sites.includes(e.site)) });
+const evOnly = (sites) => ({ 공연: events.공연.filter((e) => e.출처 === "기관일정페이지" && sites.includes(e.site)) });
 const winds = [0, 45, 90, 135, 180, 225, 270, 315].flatMap((d) => [[d, 1.5, "F"], [d, 3, "D"]]);
 
 function worst(sites, n, mode) {

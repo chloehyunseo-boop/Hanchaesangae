@@ -225,7 +225,7 @@
       #layer-warning { top: 56px; left: 10px; right: 10px; }
       .m-legend:not([hidden]) ~ #layer-warning { display: none; }
     }
-    /* 11/29 하린: 휴대폰 지도 위 버튼 조금 작게(확대·축소, 표시 항목 막대) — 시민·공단 같게 */
+    /* 11/29 하린: 휴대폰 지도 위 버튼 조금 작게(확대·축소, 표시 항목 막대) — 시민·기관 같게 */
     @media (max-width: 640px) {
       .m-layers label, .m-layers button { height: 32px !important; padding: 0 8px !important; font-size: 12.5px !important; gap: 4px !important; }
       .m-layers input { width: 14px !important; height: 14px !important; }
@@ -234,7 +234,7 @@
       .leaflet-touch .leaflet-control-zoom a, .leaflet-control-zoom a { width: 30px !important; height: 30px !important; line-height: 30px !important; font-size: 17px !important; }
       #layer-warning { top: 50px !important; }
     }
-    /* 11/29 하린: 시민 화면 휴대폰도 공단 화면과 같은 구조 — 지도 화면 전체 + 떠 있는 시간 카드 + 아래 판(닫히면 한 줄) + 아래 탭(요약·공연 일정·안내) */
+    /* 11/29 하린: 시민 화면 휴대폰도 기관 화면과 같은 구조 — 지도 화면 전체 + 떠 있는 시간 카드 + 아래 판(닫히면 한 줄) + 아래 탭(요약·공연 일정·안내) */
     .m-nav, .m-body { display: none; }
     @media (max-width: 640px) {
       body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
@@ -374,7 +374,7 @@
           <div class="ig">
             <h3>단계의 의미</h3>
             <div class="ir"><span class="k">소음</span><span class="v">
-              <div class="lvl"><span class="lv-tag">강</span>공단 옥외 공연 소음 기준(65 dB) 이상</div>
+              <div class="lvl"><span class="lv-tag">강</span>기관 옥외 공연 소음 기준(65 dB) 이상</div>
               <div class="lvl"><span class="lv-tag">중</span>주거지역 낮 소음 환경기준(55 dB) 이상</div>
               <div class="lvl"><span class="lv-tag">약</span>주거지역 밤 소음 환경기준(45 dB) 이상</div>
             </span></div>
@@ -396,7 +396,7 @@
             <h3>계산 근거</h3>
             <div class="ir"><span class="k">기상</span><span class="v">기상청 단기예보</span></div>
             <div class="ir"><span class="k">공연</span><span class="v">올림픽공원 공연 일정 자동 수집. 종료 시각은 가정(3시간, 옥외 21:30)</span></div>
-            <div class="ir"><span class="k">음량</span><span class="v">가정값. 옥외는 공단 기준 65 dB 역산, 실내는 건물 외피 추정</span></div>
+            <div class="ir"><span class="k">음량</span><span class="v">가정값. 옥외는 기관 기준 65 dB 역산, 실내는 건물 외피 추정</span></div>
             <div class="ir"><span class="k">발전차</span><span class="v" id="generator-count-note"></span></div>
             <div class="ir"><span class="k">계산</span><span class="v">소음 CONCAWE, 배출가스 가우시안 플룸(공개 표준 단순화)</span></div>
           </div>
@@ -415,7 +415,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
-  <script type="module" src="./app/citizen.js?v=20261129-10"></script>
+  <script type="module" src="./app/citizen.js?v=20261129-11"></script>
   <script>
     // 시간 막대의 채워진 부분(연한 하늘색) 폭을 손잡이 위치에 맞춰요
     (function () {
@@ -438,7 +438,7 @@
     <button type="button" role="tab" data-m="info" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>안내</button>
   </nav>
   <script>
-    // 11/29 하린: 시민 화면 휴대폰 — 공단 화면(station.html)과 같은 아래 판. 오른쪽 탭 내용(요약·공연 일정·안내)을 판으로 옮기고
+    // 11/29 하린: 시민 화면 휴대폰 — 기관 화면(station.html)과 같은 아래 판. 오른쪽 탭 내용(요약·공연 일정·안내)을 판으로 옮기고
     // 원래 탭 버튼을 대신 눌러요(initTabs 그대로). 넓어지면 제자리로.
     (() => {
       const mq = window.matchMedia("(max-width: 640px)");

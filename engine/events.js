@@ -1,7 +1,7 @@
 // engine/events.js — 공연 일정 자동 수집·수동 입력 (친구 라인, 11/25)
-// 로드맵 M3 11/23 몫("공연 일정 자동(공단 API)+수동 입력") — 11/24까지 빠뜨렸던 걸 이제 만들어요.
+// 로드맵 M3 11/23 몫("공연 일정 자동(기관 API)+수동 입력") — 11/24까지 빠뜨렸던 걸 이제 만들어요.
 //
-// CLAUDE.md 5번 결정대로 공단 '올림픽공원 공연정보' API(KOPIS 아님 — 공연시설·기획제작사만
+// CLAUDE.md 5번 결정대로 기관 '올림픽공원 공연정보' API(KOPIS 아님 — 공연시설·기획제작사만
 // 가입 가능해서 못 씀)를 써요. 실제 엔드포인트는 문화공공데이터광장 경유
 // `https://api.kcisa.kr/openapi/service/rest/meta/KSCperf`(11/19 실제 호출로 확인, decisions.md).
 //
@@ -20,7 +20,7 @@
 const BASE_URL = "https://api.kcisa.kr/openapi/service/rest/meta";
 
 /**
- * 공단 공연정보를 호출해요. 실패하면 던지지 않고 실패 정보를 돌려줘요(weather.js와 같은 방식).
+ * 기관 공연정보를 호출해요. 실패하면 던지지 않고 실패 정보를 돌려줘요(weather.js와 같은 방식).
  * @param {{ serviceKey: string, numOfRows?: number, pageNo?: number }} opts
  * @returns {Promise<{ok:true, raw:any} | {ok:false, 사유:string}>}
  */
@@ -60,7 +60,7 @@ export async function fetchPerformances({ serviceKey, numOfRows = 100, pageNo = 
  */
 // 11/25 실제 호출로 확인: resultCode가 "00"이 아니어도(이 API는 성공할 때 다른 코드를
 // 쓰는 듯) resultMsg가 "OK"로 성공을 알려 주는 걸 보고서야 알았어요 — "00"만 성공으로
-// 치던 첫 수정이 진짜 성공 응답을 에러로 잘못 판정했어요(사유: "공단 API 오류 응답: OK"로
+// 치던 첫 수정이 진짜 성공 응답을 에러로 잘못 판정했어요(사유: "기관 API 오류 응답: OK"로
 // 재현됨). resultCode 값 자체(기관마다 성공 코드가 다름, "00"·"0000"·"200" 등 추정)에
 // 기대지 않고, resultMsg가 실제로 오류처럼 보이는 단어를 담고 있을 때만 실패로 쳐요.
 const ERROR_LIKE_RESULT_MSG = /error|오류|실패|invalid|not\s*valid|등록되지|거부|fail/i;
@@ -76,7 +76,7 @@ export function parseApiResponseText(text) {
     // 항목이 하나도 없을 때만 resultMsg를 봐요 — 진짜 오류인지, 그냥 "지금 해당 공연 없음"인지.
     const resultMsg = trimmed.match(/<resultMsg>([\s\S]*?)<\/resultMsg>/)?.[1]?.trim();
     if (resultMsg && ERROR_LIKE_RESULT_MSG.test(resultMsg)) {
-      return { ok: false, 사유: `공단 API 오류 응답: ${resultMsg}` };
+      return { ok: false, 사유: `기관 API 오류 응답: ${resultMsg}` };
     }
     return { ok: true, body: { response: { body: { items: { item: [] } } } }, totalCount }; // 정상이지만 0건
   }
@@ -217,7 +217,7 @@ export function matchSite(spatialText) {
 /**
  * fetchPerformances의 ok:true 결과(raw) → EventRecord[]로 바꿔요. 값이 없거나 못 읽은
  * 항목은 지어내지 않고 그대로 null·플래그로 남겨요.
- * @returns {{title:string, site:string|null, 날짜:string|null, 시작:string|null, 소요분:number|null, 출처:"공단API", flags:string[], 원본장소텍스트:string|null}[]}
+ * @returns {{title:string, site:string|null, 날짜:string|null, 시작:string|null, 소요분:number|null, 출처:"기관API", flags:string[], 원본장소텍스트:string|null}[]}
  */
 export function parsePerformanceResponse(raw) {
   const items = extractItems(raw) ?? [];
@@ -238,7 +238,7 @@ export function parsePerformanceResponse(raw) {
     return {
       title: it.title ?? "(제목 없음)",
       site, 날짜, 시작: startTime, 소요분: durationMin,
-      출처: "공단API", flags, 원본장소텍스트: spatial,
+      출처: "기관API", flags, 원본장소텍스트: spatial,
     };
   });
 }
@@ -247,15 +247,15 @@ export function parsePerformanceResponse(raw) {
 // 1) items 자리: response.body.items.item 맞음.
 // 2) 날짜 전용 필드 없음 — temporalCoverage/description에서 직접 찾아야 함(parseEventDate).
 // 3) spatial 표기: "올림픽홀"처럼 site.geojson 이름과 겹치는 경우도, "뮤즈라이브"처럼
-//    SITE_KEYWORDS에 없는 곳도 있었어요(올림픽공원 안 다른 시설이거나 공단 관할 밖일 수
+//    SITE_KEYWORDS에 없는 곳도 있었어요(올림픽공원 안 다른 시설이거나 기관 관할 밖일 수
 //    있음 — 장소미확인으로 정직하게 남겨요. 나중에 자주 나오는 미확인 장소가 있으면
 //    SITE_KEYWORDS에 추가하면 돼요).
 
 // ---------------------------------------------------------------------------
-// 공단 '일정안내' 페이지 스크래핑 (11/25 추가) — KSCperf API는 과거 기록(2013~2019)만
-// 줘서(위에서 확인), 실제 "앞으로 있을 공연"은 API가 아니라 공단이 직접 운영하는 홈페이지
+// 기관 '일정안내' 페이지 스크래핑 (11/25 추가) — KSCperf API는 과거 기록(2013~2019)만
+// 줘서(위에서 확인), 실제 "앞으로 있을 공연"은 API가 아니라 기관이 직접 운영하는 홈페이지
 // 일정표에서만 볼 수 있어요. 로그인·키 없이 보이는 일반 공개 페이지라 바로 읽어요.
-// ⚠️ 이건 공식 API가 아니라 페이지 구조를 그대로 읽는 거라, 공단이 사이트를 바꾸면
+// ⚠️ 이건 공식 API가 아니라 페이지 구조를 그대로 읽는 거라, 기관이 사이트를 바꾸면
 // 깨질 수 있어요(공식 데이터 계약이 아님 — API보다 약한 근거).
 // ---------------------------------------------------------------------------
 const SCHEDULE_PAGE_URL = "https://www.ksponco.or.kr/olympicpark/eventInfo/eventInfoList?mid=a20301010100";
@@ -466,7 +466,7 @@ export function parseShortDateTimes(timeText, 기간시작) {
  * 걸려서 완전히 엉뚱한 값이 나와요(11/25 실제로 겪은 버그, 테스트로 남겨둠).
  * @returns {{title:string, site:string|null, 날짜:null, 기간시작:string|null, 기간끝:string|null,
  *   시작:null, 소요분:null, 일자별시작:Record<string,string>, 일자별최종공연시작:Record<string,string>,
- *   공연요일:number[]|null, 출처:"공단일정페이지", flags:string[],
+ *   공연요일:number[]|null, 출처:"기관일정페이지", flags:string[],
  *   원본장소텍스트:string|null, 원본시간텍스트:string|null}[]}
  */
 export function parseUpcomingScheduleHtml(html) {
@@ -511,10 +511,10 @@ function buildUpcomingItem({ spatial, title, dateText, timeText, durationText = 
   return {
     title, site, 날짜: null, 기간시작, 기간끝, 시작: null, 소요분: null, 일자별시작,
     일자별최종공연시작, 공연요일,
-    출처: "공단일정페이지", flags, 원본장소텍스트: spatial, 원본시간텍스트: timeText || null,
+    출처: "기관일정페이지", flags, 원본장소텍스트: spatial, 원본시간텍스트: timeText || null,
     // 11/28: 월별 조회에서만 오는 값. 소요 시간은 원문 그대로 남기고 계산(종료 3시간 가정)엔 아직 안 써요.
     ...(durationText !== null ? { 원본소요시간텍스트: String(durationText).trim() || null } : {}),
-    ...(evtSeq !== null ? { 공단일정번호: evtSeq } : {}),
+    ...(evtSeq !== null ? { 기관일정번호: evtSeq } : {}),
   };
 }
 
@@ -546,11 +546,11 @@ export async function fetchScheduleMonth(ym) {
 
 /**
  * 월별 일정 JSON → 공연 목록(HTML 파서와 같은 모양).
- * 11/29 친구 발견: 응답은 공단 사이트가 이미 [칸0: 앞으로 있을 공연, 칸1: 지난 공연]으로
+ * 11/29 친구 발견: 응답은 기관 사이트가 이미 [칸0: 앞으로 있을 공연, 칸1: 지난 공연]으로
  * 나눠서 주는데, 이 분류가 **기간시작 기준**이라(기간끝이 아니라) 조용필(11/27~11/29) 콘서트가
  * 마지막 날(11/29, 그날 저녁 공연 예정)인데도 벌써 칸1에 들어가 있었어요(직접 호출해서 확인).
- * 공단이 어느 칸에 넣었는지는 아예 신경 쓰지 않기로 했어요(친구 11/29 지시) — 두 칸을 전부
- * 합친 다음, 우리가 직접 "기간끝이 오늘(KST) 이후인지"만으로 다시 판단해요. 공단 사이트가
+ * 기관이 어느 칸에 넣었는지는 아예 신경 쓰지 않기로 했어요(친구 11/29 지시) — 두 칸을 전부
+ * 합친 다음, 우리가 직접 "기간끝이 오늘(KST) 이후인지"만으로 다시 판단해요. 기관 사이트가
  * 분류를 어떻게 바꾸든(더 일찍 옮기든, 아예 분류를 없애든) 이 기준은 그대로 맞아요.
  */
 export function parseScheduleMonthJson(json, now = new Date()) {
@@ -566,12 +566,12 @@ export function parseScheduleMonthJson(json, now = new Date()) {
     .map(build);
 }
 
-/** 여러 달 결과를 합치며 같은 공연(공단일정번호, 없으면 제목+시작일)은 한 번만 남겨요. */
+/** 여러 달 결과를 합치며 같은 공연(기관일정번호, 없으면 제목+시작일)은 한 번만 남겨요. */
 export function mergeScheduleLists(...lists) {
   const seen = new Set();
   const out = [];
   for (const it of lists.flat()) {
-    const k = it.공단일정번호 ?? `${it.title}|${it.기간시작}`;
+    const k = it.기관일정번호 ?? `${it.title}|${it.기간시작}`;
     if (seen.has(k)) continue;
     seen.add(k);
     out.push(it);

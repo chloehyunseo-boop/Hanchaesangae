@@ -66,11 +66,11 @@ export function generateGridPoints(cellSizeM = CALC_GRID.cellSizeM) {
 /**
  * 발전차 하나가 그 시각에 가동 중인지 — time.setupStart(무대 셋업 시작, 선택)가 있으면 그때부터,
  * 없으면 연결된 공연 시작 2시간 전부터 종료까지예요.
- * 11/26 하린: 공단 답변("발전차는 무대가 설치됨과 동시에 사용, 셋업 일정에 따라 상이")으로
+ * 11/26 하린: 기관 답변("발전차는 무대가 설치됨과 동시에 사용, 셋업 일정에 따라 상이")으로
  * '2시간 전'은 발전차 가동 시간의 근거가 아님이 확인됐어요(대관운영 시행세칙 제20조 ④의
- * 공연당일 진행 시작 시각을 빌린 값). 셋업 기간 숫자는 공개 근거가 없어 만들지 않고, 공단이
+ * 공연당일 진행 시작 시각을 빌린 값). 셋업 기간 숫자는 공개 근거가 없어 만들지 않고, 기관이
  * 셋업 시작 시각을 입력하면 그때부터 계산해요. 입력이 없으면 '최소 가동 시간'(과소 추정)이에요.
- * 근거: docs/발전차_배출가스_가정값과_근거.md "가동 시간 (11/26 공단 답변 반영)".
+ * 근거: docs/발전차_배출가스_가정값과_근거.md "가동 시간 (11/26 기관 답변 반영)".
  * "가동 안 함(확실)"과 "시간을 몰라서 못 판단함"을 구분해요(하린 11/22 요청) —
  * 둘 다 예전엔 똑같이 false였는데, 매연은 "모르면 발전차 하나 때문에 전체를 비운다"는
  * 설계(calcExhaustAtReceiver의 all-or-nothing 방식과 같은 원칙, 하린 11/22 확인)라서
@@ -204,8 +204,8 @@ export function computeExhaustCell({ generators, receiver, weather, hour, 가정
 }
 
 /**
- * 무대 음원 하나 × 수음점 하나의 소음 OutputCell을 만들어요(ISO 9613-2 **상한 추정, 공단
- * 화면 비교용** — 로드맵 §2 표. 시민·공단 메인 지도는 computeNoiseCellConcawe()를 써요).
+ * 무대 음원 하나 × 수음점 하나의 소음 OutputCell을 만들어요(ISO 9613-2 **상한 추정, 기관
+ * 화면 비교용** — 로드맵 §2 표. 시민·기관 메인 지도는 computeNoiseCellConcawe()를 써요).
  * 실내 공연장은 source.indoor={lpIndoorDb, R, S}를 주면 indoorFacadeSourcePowerLevel로
  * LW를 구해요. 실외 무대나 아직 LW를 모르는 음원은 source.lwDb를 직접 주거나, 둘 다
  * 없으면 value:null("음원세기미확인")로 빠져요 — 지어낸 숫자를 넣지 않아요.
@@ -253,7 +253,7 @@ export function computeNoiseCell({ source, receiver, weather, hour }) {
 }
 
 /**
- * 수음점 하나의 소음 OutputCell을 CONCAWE 전체(K1~K7)로 계산해요 — **시민·공단 메인
+ * 수음점 하나의 소음 OutputCell을 CONCAWE 전체(K1~K7)로 계산해요 — **시민·기관 메인
  * 지도**(로드맵 §2 표, 11/21에 ISO9613과 역할이 바뀐 걸 확인함). 동시에 여러 공연이
  * 있으면 로드맵 계산 순서(①시간가중 → ②같은 밴드 음원 합산 → ③A가중 → ④밴드 합산)
  * 그대로, 밴드마다 활성 음원들을 먼저 에너지 합산한 뒤 A가중·밴드합을 해요.
@@ -421,8 +421,8 @@ export function computeNoiseCellConcawe({
  * 합쳐요(로드맵 M2 11/19 완료 기준). 배출가스는 수음점마다 가동 중인 발전차를 전부
  * 모아 한 번만 계산해요(발전차별로 셀을 따로 안 만듦 — 11/21 바뀐 방식).
  *
- * `noiseScenario`를 **반드시** "concawe"(시민·공단 메인 지도, 로드맵 §2 표 — 수음점당 셀
- * 하나, 동시 음원 전부 합산) 또는 "iso"(공단 비교용 — 음원마다 셀을 따로 만듦)로 명시해야
+ * `noiseScenario`를 **반드시** "concawe"(시민·기관 메인 지도, 로드맵 §2 표 — 수음점당 셀
+ * 하나, 동시 음원 전부 합산) 또는 "iso"(기관 비교용 — 음원마다 셀을 따로 만듦)로 명시해야
  * 해요. 11/21엔 concaweData 유무로 조용히 자동 분기했는데, 표를 빠뜨리면 메인 지도가
  * 아무 경고 없이 비교용 엔진으로 바뀌는 문제가 있었어요(외부 검토 지적, 11/22 수정).
  * @param {{ stageSources: any[], generatorSources: any[], weather: any, hour: string,
@@ -431,7 +431,7 @@ export function computeNoiseCellConcawe({
  */
 export function computeHourOutputCells({ stageSources, generatorSources, weather, hour, grid = generateGridPoints(), 가정 = "기본추정", noiseScenario, concaweData, 배출시나리오 = "인증" }) {
   if (noiseScenario !== "concawe" && noiseScenario !== "iso") {
-    throw new Error(`noiseScenario은 "concawe" 또는 "iso" 중 하나를 꼭 넘겨야 해요(받은 값: ${noiseScenario}) — 메인 지도/공단 비교용이 조용히 안 바뀌게 11/22에 필수로 바꿨어요.`);
+    throw new Error(`noiseScenario은 "concawe" 또는 "iso" 중 하나를 꼭 넘겨야 해요(받은 값: ${noiseScenario}) — 메인 지도/기관 비교용이 조용히 안 바뀌게 11/22에 필수로 바꿨어요.`);
   }
   if (noiseScenario === "concawe" && !concaweData) {
     throw new Error("noiseScenario이 'concawe'면 concaweData(data/concawe_4_81.json)를 꼭 같이 넘겨야 해요.");

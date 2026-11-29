@@ -1,7 +1,7 @@
-// app/shared.js — 시민 화면(main.js)·공단 화면(station.js)이 같이 쓰는 지도·날짜·데이터
-// 로딩 코드예요. "공단 화면: 시민 화면과 같은 엔진"(CLAUDE.md 4번)이라서, 지도를 그리고
+// app/shared.js — 시민 화면(main.js)·기관 화면(station.js)이 같이 쓰는 지도·날짜·데이터
+// 로딩 코드예요. "기관 화면: 시민 화면과 같은 엔진"(CLAUDE.md 4번)이라서, 지도를 그리고
 // 날씨를 엔진 입력으로 바꾸는 부분까지 똑같이 맞추려고 여기로 뽑았어요(원래 main.js에만
-// 있었어요, 11/24 공단 화면 작업 때 뽑음 — 로직은 안 바꿨어요).
+// 있었어요, 11/24 기관 화면 작업 때 뽑음 — 로직은 안 바꿨어요).
 
 import { mapDisplayFor } from "../engine/common.js";
 import { skyCodeToName, stabilityFromForecast } from "../engine/plume.js";
@@ -12,11 +12,11 @@ import { buildRealEventGeneratorSources, generatorPosition } from "../engine/eve
 export const PARK_CENTER = { lat: 37.5203, lon: 127.1268 };
 
 // 데모 음원(공연마다 실제 음량·스펙트럼을 아직 못 받아서 쓰는 가정값, decisions.md 11/21).
-// 시민 화면(main.js)·공단 화면(station.js)이 "같은 엔진"(CLAUDE.md 4번)을 쓰도록 여기로
+// 시민 화면(main.js)·기관 화면(station.js)이 "같은 엔진"(CLAUDE.md 4번)을 쓰도록 여기로
 // 뽑았어요 — 두 화면이 같은 함수를 불러서 로직이 갈라질 일이 없게 해요.
-// ⚠️ 여전히 가정값이에요(공단이 실제 발전차·음향 장비 사양을 못 준다고 11/26 공식 답변) —
+// ⚠️ 여전히 가정값이에요(기관이 실제 발전차·음향 장비 사양을 못 준다고 11/26 공식 답변) —
 // 다만 11/22 사용자 결정의 데드라인(11/26)이 지나 "문헌 기반 가정값"으로 넘어가요. 65dB은
-// 실측값이 아니라 **공단 기준**(옥외 행사 소음 65dB(A) 상한)이에요 — 완전 임의의 숫자가
+// 실측값이 아니라 **기관 기준**(옥외 행사 소음 65dB(A) 상한)이에요 — 완전 임의의 숫자가
 // 아니라, 이 기준을 "편익동 쪽으로 정확히 부는 순풍(풍속 3m/s, 안정도 D=중립 대기, 소프트
 // 지면)" 조건에서 거꾸로 풀어 "이 조건에서 기준(65dB)을 넘지 않는 음량"을 구한 값이에요
 // (무대(88잔디마당 무대)·편익동(할리스커피점 추정 좌표, decisions.md 11/26) 실제 좌표로
@@ -78,14 +78,14 @@ export function buildDemoStageSources(selectedVenues, siteByName, volumePreset, 
   return sources;
 }
 
-// 11/26 친구 요청: "데모 체크박스 말고 실제 배포 화면"을 보고 싶다고 해서, 스크래핑한 공단
-// 일정 페이지(data/events.json의 "공단일정페이지" 항목, engine/events.js)로 그 시각에 실제
+// 11/26 친구 요청: "데모 체크박스 말고 실제 배포 화면"을 보고 싶다고 해서, 스크래핑한 기관
+// 일정 페이지(data/events.json의 "기관일정페이지" 항목, engine/events.js)로 그 시각에 실제
 // 열리는 공연을 찾아 자동으로 음원에 반영해요. 공연 일정 자체(언제·어디서 하는지)는 확인된
 // 사실이지만, 공식 API가 시작 시각·소요시간을 늘 안 줘서(요일마다 다른 자유문장, CLAUDE.md
 // §5) 몇 겹의 가정이 더 필요해요 — 전부 아래에 적어요.
 // 소요시간(끝나는 시각)은 공공데이터에 없어서(소요분 항상 null) "평균 공연 3시간"을 가정값으로
 // 써요(CLAUDE.md §5가 이미 "종료는 런타임 추정"이라고 정해둔 설계). 옥외 무대(88잔디마당 등)는
-// 공단 11/26 공식 답변의 "21:30 종료(옥외 무대만)" 규정이 있어서, 3시간 가정보다 21:30이
+// 기관 11/26 공식 답변의 "21:30 종료(옥외 무대만)" 규정이 있어서, 3시간 가정보다 21:30이
 // 먼저 오면 21:30에서 끊어요(실내는 이 규정이 없어서 3시간 그대로).
 const PERFORMANCE_ASSUMED_DURATION_MS = 3 * 3600 * 1000;
 const OUTDOOR_CUTOFF_HHMM = "21:30:00";
@@ -110,7 +110,7 @@ export function buildRealEventStageSources(events, siteByName, volumePreset, ass
   const { y, m, d } = kstParts(new Date(hourIso));
   const dateStr = `${y}-${m}-${d}`;
   for (const ev of events.공연) {
-    if (ev.출처 !== "공단일정페이지") continue; // 공단API(과거 기록)는 예보에 안 씀(CLAUDE.md §5)
+    if (ev.출처 !== "기관일정페이지") continue; // 기관API(과거 기록)는 예보에 안 씀(CLAUDE.md §5)
     if (!ev.기간시작 || !ev.기간끝) continue;
     if (dateStr < ev.기간시작 || dateStr > ev.기간끝) continue; // 이 날짜엔 안 하는 공연
     // 11/27: 요일만 적힌 원문을 펼친 공연(공연요일)은, 글에 없는 요일이면 "확인된 휴무"예요
@@ -141,16 +141,16 @@ export function buildRealEventStageSources(events, siteByName, volumePreset, ass
       ...params,
       time: {
         start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(),
-        출처: "공단일정페이지_종료시각가정(마지막 공연+3시간 또는 21:30 중 먼저)",
+        출처: "기관일정페이지_종료시각가정(마지막 공연+3시간 또는 21:30 중 먼저)",
       },
     });
   }
   return sources;
 }
 
-// 11/26 공단 화면(최종판, station.js) 요청: agency.html의 "공연 일정 — 수동 입력" 표는
+// 11/26 기관 화면(최종판, station.js) 요청: agency.html의 "공연 일정 — 수동 입력" 표는
 // 지금까지 "보기+입력"만 하고 실제 계산엔 안 들어갔는데(§5 참고), 이제 연결해요. 수동 입력은
-// 공단이 직접 날짜·시작·소요분을 넣으니 스크래핑 자유문장보다 더 정확해요 — 소요분이 있으면
+// 기관이 직접 날짜·시작·소요분을 넣으니 스크래핑 자유문장보다 더 정확해요 — 소요분이 있으면
 // 그대로 쓰고, 없을 때만 buildRealEventStageSources와 같은 가정(3시간/21:30)을 써요.
 export function buildManualEventStageSources(manualEvents, siteByName, volumePreset, assumptions, hourIso) {
   const sources = [];
@@ -176,7 +176,7 @@ export function buildManualEventStageSources(manualEvents, siteByName, volumePre
       ...params,
       time: {
         start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(),
-        출처: Number.isFinite(ev.소요분) && ev.소요분 > 0 ? "공단화면수동입력" : "공단화면수동입력_종료시각가정(3시간 또는 21:30 중 먼저)",
+        출처: Number.isFinite(ev.소요분) && ev.소요분 > 0 ? "기관화면수동입력" : "기관화면수동입력_종료시각가정(3시간 또는 21:30 중 먼저)",
       },
     });
   }
@@ -192,7 +192,7 @@ export function listTodaysRealEvents(events, hourIso, excludeVenues = new Set())
   const dateStr = `${y}-${m}-${d}`;
   const out = [];
   for (const ev of events.공연) {
-    if (ev.출처 !== "공단일정페이지") continue;
+    if (ev.출처 !== "기관일정페이지") continue;
     if (!ev.기간시작 || !ev.기간끝) continue;
     if (dateStr < ev.기간시작 || dateStr > ev.기간끝) continue;
     if (Array.isArray(ev.공연요일) && !ev.공연요일.includes(weekdayOfDateStr(dateStr))) continue; // 확인된 휴무일
@@ -214,7 +214,7 @@ export function localInputToIso(value) {
   return value ? `${value}:00+09:00` : null;
 }
 
-/** 공단 화면(agency.html)에서 입력한 트럭 레코드 → combine.js가 받는 generatorSources.
+/** 기관 화면(agency.html)에서 입력한 트럭 레코드 → combine.js가 받는 generatorSources.
  * agency.js·citizen.js가 공통으로 써요(11/26, agency.js에 있던 buildGeneratorSourcesFromTrucks를
  * 여기로 옮겨 파라미터화함 — 로직은 안 바꿨어요). 공란은 undefined로 보내서 plume_v2.js가
  * 대표모델 가정값을 쓰고 '가정' 꼬리표를 붙이게 해요. */
@@ -224,34 +224,34 @@ export function buildGeneratorSourcesFromTruckRecords(trucks, siteByName, assump
   for (const t of trucks ?? []) {
     const feature = siteByName.get(t.site);
     if (!feature) continue; // 위치를 아직 안 고른 트럭은 계산에서 빼요
-    // 11/27 하린: 공단이 알려준 공연장별 발전차 위치가 있으면 그 좌표(assumptions.발전차_위치)
+    // 11/27 하린: 기관이 알려준 공연장별 발전차 위치가 있으면 그 좌표(assumptions.발전차_위치)
     const pos = generatorPosition(t.site, feature, assumptions);
     const { lat, lon } = pos;
     out.push({
-      lat, lon, site: t.site, 위치출처: pos.위치출처, 공단입력: true, // site·위치출처·공단입력은 지도 표시용(11/28), 계산엔 안 씀
+      lat, lon, site: t.site, 위치출처: pos.위치출처, 기관입력: true, // site·위치출처·기관입력은 지도 표시용(11/28), 계산엔 안 씀
       ...(Number.isFinite(t.발전기수) ? { 발전기수: t.발전기수 } : {}),
       ...(t.인증등급 && t.인증등급 !== "모름" ? { 인증등급: t.인증등급 } : {}),
       ...(Number.isFinite(t.엔진출력_kW) ? { 엔진출력_kW: t.엔진출력_kW } : {}),
-      // 11/28: 공단 화면은 발전차마다 '어느 공연'을 고르고, 시작·셋업·종료는 그 공연에서 가져와요.
+      // 11/28: 기관 화면은 발전차마다 '어느 공연'을 고르고, 시작·셋업·종료는 그 공연에서 가져와요.
       // 공연 시각을 모르면(시간미확인) 상시 가동이 아니라 '모름'으로 둬요.
       time: t.시간미확인
         ? { start: null, end: null, 출처: "미확인" }
         : t.시작시각
         ? { start: localInputToIso(t.시작시각), ...(t.셋업시작 ? { setupStart: localInputToIso(t.셋업시작) } : {}),
-            ...(t.종료시각 ? { end: localInputToIso(t.종료시각) } : {}), 출처: "공단화면입력" }
+            ...(t.종료시각 ? { end: localInputToIso(t.종료시각) } : {}), 출처: "기관화면입력" }
         : TRUCK_ALWAYS_ON_TIME,
     });
   }
   return out;
 }
 
-// 11/26 친구: 공단이 agency.html에서 발전차를 입력해 "내보내기"한 파일(data/generator_inputs.json)이
+// 11/26 친구: 기관이 agency.html에서 발전차를 입력해 "내보내기"한 파일(data/generator_inputs.json)이
 // 있으면 시민 화면도 실제 값을 그대로 써요. 11/27 하린: 입력이 없는 공연은 기본 대수로 자동 생성
-// (예전엔 "모름" 표시만 넣어서 배출가스 지도 전체가 비었음). 파일의 `미사용` 목록은 공단이
+// (예전엔 "모름" 표시만 넣어서 배출가스 지도 전체가 비었음). 파일의 `미사용` 목록은 기관이
 // '발전차 사용 안 함'으로 표시한 공연장·날짜예요.
 export function buildCitizenGeneratorSources({ events, truckRecords, noGeneratorDays, siteByName, assumptions, hourIso }) {
-  // 11/27 하린: 공단 입력이 없는 공연은 "모름" 대신 기본 대수(assumptions.발전차_기본대수 —
-  // KSPO DOME 5대, 나머지 최소 1대)로 자동 생성해요(engine/event_generators.js). 공단이 실제로
+  // 11/27 하린: 기관 입력이 없는 공연은 "모름" 대신 기본 대수(assumptions.발전차_기본대수 —
+  // KSPO DOME 5대, 나머지 최소 1대)로 자동 생성해요(engine/event_generators.js). 기관이 실제로
   // 입력한 공연장·날짜는 그 입력이 우선이고, '발전차 사용 안 함'으로 표시한 공연장·날짜는 빼요.
   const realTrucks = buildGeneratorSourcesFromTruckRecords(truckRecords, siteByName, assumptions);
   const enteredDays = [];
@@ -599,7 +599,7 @@ function sliceGrid(points, n) {
   return slices.length > 0 ? slices : [points];
 }
 
-/** 계산용 Web Worker '풀'을 만들어요(시민 화면·공단 화면이 각자 하나씩 가져요). 한 시각
+/** 계산용 Web Worker '풀'을 만들어요(시민 화면·기관 화면이 각자 하나씩 가져요). 한 시각
  * 계산 요청을 받으면 격자를 풀 크기만큼 나눠 모든 Worker에 동시에 보내고, 전부 끝나면
  * 합쳐서 돌려줘요 — 호출하는 쪽(main.js 등)에서 보기엔 Worker 한 개짜리였을 때와 똑같은
  * 모양(Promise<{cells}|{error}>)이라 바꿀 일이 없어요. */

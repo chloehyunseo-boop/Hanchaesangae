@@ -11,9 +11,9 @@ function fmtKst(iso) {
   return `${p.month}/${p.day} ${p.hour === "24" ? "00" : p.hour}:${p.minute}`;
 }
 
-/** 앞으로 있을 공연('공단일정페이지')을 하나도 못 받은 채 실패 기록만 있는 상태인지 */
+/** 앞으로 있을 공연('기관일정페이지')을 하나도 못 받은 채 실패 기록만 있는 상태인지 */
 export function eventsCollectionFailed(events) {
-  const upcoming = (events?.공연 ?? []).filter((e) => e.출처 === "공단일정페이지");
+  const upcoming = (events?.공연 ?? []).filter((e) => e.출처 === "기관일정페이지");
   return upcoming.length === 0 && (events?.실패기록 ?? []).length > 0;
 }
 

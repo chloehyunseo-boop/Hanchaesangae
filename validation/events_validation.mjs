@@ -1,5 +1,5 @@
 // validation/events_validation.mjs — 공연 일정 파싱 검증 (친구 라인, 11/25)
-// ⚠️ 공단 API(KSCperf)를 실제 호출할 KCISA_SERVICE_KEY가 아직 없어서(결과: HTTP 403 "API Key
+// ⚠️ 기관 API(KSCperf)를 실제 호출할 KCISA_SERVICE_KEY가 아직 없어서(결과: HTTP 403 "API Key
 // is not valid", 2026-11-25 확인), 여기 쓰는 응답 모양은 CLAUDE.md 5번이 11/19 실제 호출로
 // 확인했다는 필드(temporalCoverage·extent)만 사실이고, 나머지(spatial 등 필드 이름·
 // response.body.items 경로)는 문화공공데이터광장의 다른 meta/ API들과 같은 공통 틀이라고
@@ -206,7 +206,7 @@ function f(){
   check("첫 항목: 장소·날짜·시간 정상(place 값이 스크립트 내용으로 안 깨짐)", events[0]?.site === "KSPO DOME" && events[0]?.기간시작 === "2026-11-27" && events[0]?.기간끝 === "2026-11-29" && events[0]?.원본시간텍스트.includes("오후 7시"));
   check("둘째 항목: 모르는 장소는 추측 안 하고 장소미확인", events[1]?.site === null && events[1]?.flags.includes("장소미확인"));
   check("'지난 공연'(class=last) 구간은 안 읽음", !events.some((e) => e.title.includes("지난 공연")));
-  check("모든 항목 출처가 '공단일정페이지'", events.every((e) => e.출처 === "공단일정페이지"));
+  check("모든 항목 출처가 '기관일정페이지'", events.every((e) => e.출처 === "기관일정페이지"));
 }
 
 {

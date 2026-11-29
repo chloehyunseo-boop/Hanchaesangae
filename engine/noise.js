@@ -1,6 +1,6 @@
 // engine/noise.js — 소음 엔진 (친구 라인)
-// ISO 9613-2 상한 시나리오(공단 비교용) + CONCAWE 전체 시간별 추정(시민·공단 메인 지도).
-// 로드맵 §2 "모델 설계"의 표(①=공단 화면 비교용, ②=시민·공단 지도) 참고 — 11/21에 두
+// ISO 9613-2 상한 시나리오(기관 비교용) + CONCAWE 전체 시간별 추정(시민·기관 메인 지도).
+// 로드맵 §2 "모델 설계"의 표(①=기관 화면 비교용, ②=시민·기관 지도) 참고 — 11/21에 두
 // 시나리오의 실제 쓰임이 바뀐 걸 뒤늦게 확인했어요(decisions.md 11/21 기록).
 // ① ISO 9613-2 상한: 거리 감쇠(Adiv)+공기 흡수(Aatm)+무대 지향성(Dc)+바람 부채꼴로 동결.
 // 지면 효과(Aground)·차폐(Abar)는 원문(ISO 9613-2 7.3절, 유료)을 못 구해서 안 넣었어요.
@@ -172,7 +172,7 @@ export function indoorFacadeSourcePowerLevel(lpIndoorDb, transmissionLossDb, wal
  * 빼면 항상 더 높은(보수적인) 값이 나온다"는 보장은 사실 없어요(외부 검토 지적, 11/22에
  * 과장된 표현 바로잡음). 지면 효과가 보통은 소리를 깎아주는 방향이라 "대체로" 보수적
  * 쪽에 가깝다는 정도로만 이해해주세요 — "상한"이라는 이름은 그대로 두되, 엄밀한 수학적
- * 보장이 아니라 설계 의도(공단 비교용 참고치)로 읽어주세요. 나중에 원문을
+ * 보장이 아니라 설계 의도(기관 비교용 참고치)로 읽어주세요. 나중에 원문을
  * 구하면 Aground 항만 추가하면 돼요(구조는 안 바뀜).
  * @param {{ sourceLat: number, sourceLon: number, receiverLat: number, receiverLon: number,
  *   windVecFromDeg: number, lwDb: number, freqHz?: number, tempC: number, rhPercent: number }} p
@@ -310,9 +310,9 @@ export function calcNoiseIso9613UpperOctave({ sourceLat, sourceLon, receiverLat,
 
 // ---------------------------------------------------------------------------
 // 음원 세기(LW) 역산 — 11/21 추가. 로드맵 '음원 세기'의 "계약 기준 반영 시나리오":
-// 공단이 알려줄 측정 지점·측정 지표(예: 65dB)로, 그 지점이 정확히 그 값이 나오도록
+// 기관이 알려줄 측정 지점·측정 지표(예: 65dB)로, 그 지점이 정확히 그 값이 나오도록
 // LW를 거꾸로 구해요. "오늘 공연이 실제로 몇 dB였다"가 아니라 "그 공연이 허용 기준치로
-// 운영된다고 가정"하는 거예요 — 숫자 자체(측정 지점 좌표·목표 dB)는 공단 답 대기 중.
+// 운영된다고 가정"하는 거예요 — 숫자 자체(측정 지점 좌표·목표 dB)는 기관 답 대기 중.
 // ---------------------------------------------------------------------------
 
 /**
@@ -323,7 +323,7 @@ export function calcNoiseIso9613UpperOctave({ sourceLat, sourceLon, receiverLat,
  * @param {{ sourceLat: number, sourceLon: number, measureLat: number, measureLon: number,
  *   targetDb: number, freqHz?: number, tempC: number, rhPercent: number }} p
  *   tempC/rhPercent: 역산에 쓸 기준 날씨 — 공연마다 바뀌는 실시간 예보가 아니라, 호출하는
- *   쪽이 정한 기준 조건(아직 로드맵에 합의된 기준값 없음 — 공단 답 확인 후 정해요).
+ *   쪽이 정한 기준 조건(아직 로드맵에 합의된 기준값 없음 — 기관 답 확인 후 정해요).
  * @returns {{ lwDb: number, distanceM: number, adiv: number, aatm: number }}
  */
 export function lwFromTargetDb({ sourceLat, sourceLon, measureLat, measureLon, targetDb, freqHz = 1000, tempC, rhPercent }) {
@@ -335,7 +335,7 @@ export function lwFromTargetDb({ sourceLat, sourceLon, measureLat, measureLon, t
 }
 
 /**
- * 시민·공단 화면에서 기본 음량(공단 기준 65dB 역산값, DEMO_BASE_LW_DB)을 조정할 때 쓰는
+ * 시민·기관 화면에서 기본 음량(기관 기준 65dB 역산값, DEMO_BASE_LW_DB)을 조정할 때 쓰는
  * preset(±3dB). "조용한·큰공연"은 실제 공연 크기별 음량 차이를 측정한 값이 아니라, 화면에서
  * 음량을 바꿔보며 비교할 수 있게 만든 **데모 비교용** 상대 눈금이에요(하린 11/26 지적 —
  * 전엔 "큰공연=역산값, 기본=−3dB"로 둬서 그 3dB 자체에 근거가 있는 것처럼 보였어요).
@@ -616,7 +616,7 @@ export function calcNoiseConcaweHourly({
 }
 
 /**
- * CONCAWE 전체 시나리오(시민·공단 메인 지도가 실제로 보는 엔진)에서, 측정 지점에 목표
+ * CONCAWE 전체 시나리오(시민·기관 메인 지도가 실제로 보는 엔진)에서, 측정 지점에 목표
  * dB(A)가 정확히 나오는 LW를 역산해요. 11/22 외부 검토 지적(docs/외부검토_1122_최종_분류.md):
  * 기존 `lwFromTargetDb()`는 ISO9613(1kHz 단일주파수·A가중/지면효과 없음)의 역함수라서,
  * 그 결과로 역산한 LW를 CONCAWE(7밴드·범주4·A가중·지면효과 K3 포함)로 다시 계산하면

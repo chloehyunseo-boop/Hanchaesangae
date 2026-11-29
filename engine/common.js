@@ -205,7 +205,7 @@ export function overlapMinutesInHour(startIso, endIso, hourIso) {
  * @property {"stage"|"generator"} kind
  * @property {number} x  경도(lon, EPSG:4326, 도) — OutputCell과 같은 이유로 지금은 위경도
  * @property {number} y  위도(lat, EPSG:4326, 도)
- * @property {{start: string|null, end: string|null, 출처: "공단API명시"|"런타임추정"|"수동입력"|"미확인"}} time
+ * @property {{start: string|null, end: string|null, 출처: "기관API명시"|"런타임추정"|"수동입력"|"미확인"}} time
  *   time.출처가 "미확인"이면 이 음원은 계산에 넣지 않아요(로드맵 2번 공통 조건).
  */
 
@@ -311,7 +311,7 @@ export const EXHAUST_LAYER_DISCLAIMER = "배경 농도 미포함, 대기환경�
  * source의 LW가 어느 쪽으로 정해졌는지에 맞춰 골라 써요.
  */
 export const NOISE_SOURCE_DISCLAIMER = {
-  계약기준역산: "공연 음량은 공단 계약 기준 최대치로 가정",
+  계약기준역산: "공연 음량은 기관 계약 기준 최대치로 가정",
   문헌기반가정: "공연 음량은 문헌 기반 가정값",
 };
 

@@ -56,7 +56,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
 
 // 3) 시작 시각이 파싱 안 되는 문자열이면 "한 시간 내내 가동"으로 둔갑하던 버그.
 {
-  const r = stageActiveMinutes({ time: { start: "이상한문자열", end: null, 출처: "공단API명시" } }, "2026-11-22T19:00:00+09:00");
+  const r = stageActiveMinutes({ time: { start: "이상한문자열", end: null, 출처: "기관API명시" } }, "2026-11-22T19:00:00+09:00");
   check("시작 시각 파싱 실패 → activeMinutes:0(가동 아님)", r.activeMinutes === 0 && r.flags.includes("시간파싱오류"));
 }
 
@@ -117,7 +117,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
   const weather = { windVecFromDeg: 0, wsd10m: 2, stability: "D", tempC: 10, rhPercent: 75 };
   const receiver = { lat: BASE.receiverLat, lon: BASE.receiverLon };
   const hour = "2026-11-22T19:00:00+09:00";
-  const source = { lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120, groundType: "soft", dSoftM: 500, hs: 1.5, spectrumRatiosDb: {}, time: { start: hour, end: "2026-11-22T20:00:00+09:00", 출처: "공단API명시" } };
+  const source = { lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120, groundType: "soft", dSoftM: 500, hs: 1.5, spectrumRatiosDb: {}, time: { start: hour, end: "2026-11-22T20:00:00+09:00", 출처: "기관API명시" } };
   const cell = computeNoiseCellConcawe({ stageSources: [source], receiver, weather, hour, concaweData });
   // 2차 외부 검토 지적(11/22): 원래 `cell.flags.has`(배열엔 .has가 없어 항상 undefined) 때문에
   // 삼항 연산자 왼쪽이 늘 거짓이 되어 cell.value를 사실상 전혀 검사하지 않는 버그가 있었어요.
@@ -133,7 +133,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
     lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120,
     groundType: "soft", dSoftM: 500, hs: 1.5,
     spectrumRatiosDb: FLAT_SPECTRUM,
-    time: { start: startIso, end: endIso, 출처: "공단API명시" },
+    time: { start: startIso, end: endIso, 출처: "기관API명시" },
   });
   const hour = "2026-11-22T19:00:00+09:00";
 
@@ -161,7 +161,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
 {
   const okWeather = { windVecFromDeg: 0, wsd10m: 2, stability: "D", tempC: 10, rhPercent: 75 };
   const receiver = { lat: BASE.receiverLat, lon: BASE.receiverLon };
-  const source = { lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120, groundType: "soft", dSoftM: 500, hs: 1.5, spectrumRatiosDb: FLAT_SPECTRUM, time: { start: "2026-11-22T19:00:00+09:00", end: "2026-11-22T20:00:00+09:00", 출처: "공단API명시" } };
+  const source = { lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120, groundType: "soft", dSoftM: 500, hs: 1.5, spectrumRatiosDb: FLAT_SPECTRUM, time: { start: "2026-11-22T19:00:00+09:00", end: "2026-11-22T20:00:00+09:00", 출처: "기관API명시" } };
   const hour = "2026-11-22T19:00:00+09:00";
 
   const badWsd = computeNoiseCellConcawe({ stageSources: [source], receiver, weather: { ...okWeather, wsd10m: null }, hour, concaweData });
@@ -209,7 +209,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
   const weather = { windVecFromDeg: 0, wsd10m: 2, stability: "D", tempC: 10, rhPercent: 75 };
   const receiver = { lat: BASE.receiverLat, lon: BASE.receiverLon };
   const hour = "2026-11-22T19:00:00+09:00";
-  const goodSource = { lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120, groundType: "soft", dSoftM: 500, hs: 1.5, spectrumRatiosDb: FLAT_SPECTRUM, time: { start: hour, end: "2026-11-22T20:00:00+09:00", 출처: "공단API명시" } };
+  const goodSource = { lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120, groundType: "soft", dSoftM: 500, hs: 1.5, spectrumRatiosDb: FLAT_SPECTRUM, time: { start: hour, end: "2026-11-22T20:00:00+09:00", 출처: "기관API명시" } };
   const badSpectrumSource = { ...goodSource, spectrumRatiosDb: {} };
 
   const fullSum = computeNoiseCellConcawe({ stageSources: [goodSource, goodSource], receiver, weather, hour, concaweData });
@@ -238,7 +238,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
   const weather = { windVecFromDeg: 0, wsd10m: 2, stability: "D", tempC: 10, rhPercent: 75 };
   const receiver = { lat: BASE.receiverLat, lon: BASE.receiverLon };
   const hour = "2026-11-22T19:00:00+09:00";
-  const timeAllHour = { start: hour, end: "2026-11-22T20:00:00+09:00", 출처: "공단API명시" };
+  const timeAllHour = { start: hour, end: "2026-11-22T20:00:00+09:00", 출처: "기관API명시" };
   const farStage = { lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120, groundType: "soft", dSoftM: 500, hs: 1.5, spectrumRatiosDb: FLAT_SPECTRUM, time: timeAllHour };
   // receiver에서 약 30m — 100m 제한에 걸려 7밴드 전부 null이 되는 무대
   const nearStage = { lat: receiver.lat - 30 / 111320, lon: receiver.lon, lwDb: 135, groundType: "soft", dSoftM: 30, hs: 1.5, spectrumRatiosDb: FLAT_SPECTRUM, time: timeAllHour };
@@ -261,7 +261,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
   const weather = { windVecFromDeg: 0, wsd10m: 2, stability: "D", tempC: 10, rhPercent: 75 };
   const receiver = { lat: BASE.receiverLat, lon: BASE.receiverLon };
   const hour = "2026-11-22T19:00:00+09:00";
-  const timeAllHour = { start: hour, end: "2026-11-22T20:00:00+09:00", 출처: "공단API명시" };
+  const timeAllHour = { start: hour, end: "2026-11-22T20:00:00+09:00", 출처: "기관API명시" };
   const smallFar = { lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120, groundType: "soft", dSoftM: 500, hs: 1.5, spectrumRatiosDb: FLAT_SPECTRUM, time: timeAllHour };
   const bigNear = { lat: receiver.lat - 200 / 111320, lon: receiver.lon, lwDb: 150, groundType: "soft", dSoftM: 200, hs: 1.5, spectrumRatiosDb: FLAT_SPECTRUM, time: timeAllHour };
 
@@ -283,10 +283,10 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
 // 19) 4차 외부 검토: 발전차 시작 시각 파싱 실패("bad")가 "가동 중"으로 둔갑하던 문제
 {
   const hour = "2026-11-22T19:00:00+09:00";
-  check("발전차 시작시각 파싱 실패(end 없음) → 가동 아님", isGeneratorActiveAtHour({ time: { start: "bad", end: null, 출처: "공단API명시" } }, hour) === false);
-  check("발전차 시작시각 파싱 실패(end 있음) → 가동 아님", isGeneratorActiveAtHour({ time: { start: "bad", end: "2026-12-01T00:00:00+09:00", 출처: "공단API명시" } }, hour) === false);
-  check("발전차 종료시각 파싱 실패 → 가동 아님", isGeneratorActiveAtHour({ time: { start: "2026-11-22T17:00:00+09:00", end: "bad", 출처: "공단API명시" } }, hour) === false);
-  check("발전차 정상 입력 → 가동 중(회귀 확인)", isGeneratorActiveAtHour({ time: { start: hour, end: "2026-11-22T22:00:00+09:00", 출처: "공단API명시" } }, hour) === true);
+  check("발전차 시작시각 파싱 실패(end 없음) → 가동 아님", isGeneratorActiveAtHour({ time: { start: "bad", end: null, 출처: "기관API명시" } }, hour) === false);
+  check("발전차 시작시각 파싱 실패(end 있음) → 가동 아님", isGeneratorActiveAtHour({ time: { start: "bad", end: "2026-12-01T00:00:00+09:00", 출처: "기관API명시" } }, hour) === false);
+  check("발전차 종료시각 파싱 실패 → 가동 아님", isGeneratorActiveAtHour({ time: { start: "2026-11-22T17:00:00+09:00", end: "bad", 출처: "기관API명시" } }, hour) === false);
+  check("발전차 정상 입력 → 가동 중(회귀 확인)", isGeneratorActiveAtHour({ time: { start: hour, end: "2026-11-22T22:00:00+09:00", 출처: "기관API명시" } }, hour) === true);
 }
 
 // 20) 하린 11/22 요청: 매연은 "발전차 하나라도 시간을 몰라서 못 셈" ≠ "확실히 가동 안 함"
@@ -294,17 +294,17 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
   const hour = "2026-11-22T19:00:00+09:00";
   check("generatorActivityAtHour: time 필드 자체 없음 → unknown", generatorActivityAtHour({}, hour) === "unknown");
   check("generatorActivityAtHour: 출처 미확인 → unknown", generatorActivityAtHour({ time: { start: null, end: null, 출처: "미확인" } }, hour) === "unknown");
-  check("generatorActivityAtHour: 시작시각 파싱 실패 → unknown", generatorActivityAtHour({ time: { start: "bad", end: null, 출처: "공단API명시" } }, hour) === "unknown");
-  check("generatorActivityAtHour: 종료시각 파싱 실패 → unknown", generatorActivityAtHour({ time: { start: "2026-11-22T17:00:00+09:00", end: "bad", 출처: "공단API명시" } }, hour) === "unknown");
-  check("generatorActivityAtHour: 시작 2시간 전도 안 됨(확실히 안 함) → inactive", generatorActivityAtHour({ time: { start: "2026-11-23T10:00:00+09:00", end: null, 출처: "공단API명시" } }, hour) === "inactive");
-  check("generatorActivityAtHour: 이미 종료됨(확실히 안 함) → inactive", generatorActivityAtHour({ time: { start: "2026-11-22T10:00:00+09:00", end: "2026-11-22T18:00:00+09:00", 출처: "공단API명시" } }, hour) === "inactive");
-  check("generatorActivityAtHour: 정상 가동 중 → active", generatorActivityAtHour({ time: { start: hour, end: "2026-11-22T22:00:00+09:00", 출처: "공단API명시" } }, hour) === "active");
+  check("generatorActivityAtHour: 시작시각 파싱 실패 → unknown", generatorActivityAtHour({ time: { start: "bad", end: null, 출처: "기관API명시" } }, hour) === "unknown");
+  check("generatorActivityAtHour: 종료시각 파싱 실패 → unknown", generatorActivityAtHour({ time: { start: "2026-11-22T17:00:00+09:00", end: "bad", 출처: "기관API명시" } }, hour) === "unknown");
+  check("generatorActivityAtHour: 시작 2시간 전도 안 됨(확실히 안 함) → inactive", generatorActivityAtHour({ time: { start: "2026-11-23T10:00:00+09:00", end: null, 출처: "기관API명시" } }, hour) === "inactive");
+  check("generatorActivityAtHour: 이미 종료됨(확실히 안 함) → inactive", generatorActivityAtHour({ time: { start: "2026-11-22T10:00:00+09:00", end: "2026-11-22T18:00:00+09:00", 출처: "기관API명시" } }, hour) === "inactive");
+  check("generatorActivityAtHour: 정상 가동 중 → active", generatorActivityAtHour({ time: { start: hour, end: "2026-11-22T22:00:00+09:00", 출처: "기관API명시" } }, hour) === "active");
 
   const receiver = { lat: 37.5203, lon: 127.1268 };
   const weather = { stability: "D", wsd10m: 3, windVecFromDeg: 270, tmp: 10 };
-  const activeGen = { lat: 37.5200, lon: 127.1265, 엔진출력_kW: 500, time: { start: hour, end: "2026-11-22T22:00:00+09:00", 출처: "공단API명시" } };
-  const unknownGen = { lat: 37.5200, lon: 127.1265, 엔진출력_kW: 500, time: { start: "bad", end: null, 출처: "공단API명시" } };
-  const confirmedOffGen = { lat: 37.5200, lon: 127.1265, 엔진출력_kW: 500, time: { start: "2026-11-23T10:00:00+09:00", end: null, 출처: "공단API명시" } };
+  const activeGen = { lat: 37.5200, lon: 127.1265, 엔진출력_kW: 500, time: { start: hour, end: "2026-11-22T22:00:00+09:00", 출처: "기관API명시" } };
+  const unknownGen = { lat: 37.5200, lon: 127.1265, 엔진출력_kW: 500, time: { start: "bad", end: null, 출처: "기관API명시" } };
+  const confirmedOffGen = { lat: 37.5200, lon: 127.1265, 엔진출력_kW: 500, time: { start: "2026-11-23T10:00:00+09:00", end: null, 출처: "기관API명시" } };
 
   const allActive = computeExhaustCell({ generators: [activeGen, activeGen], receiver, weather, hour });
   check("발전차 전부 확실히 가동 → 정상 계산(플래그 없음)", typeof allActive.value === "number" && !allActive.flags.includes("발전차시간미확인"));
@@ -330,7 +330,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
 // 22) 5차 외부 검토(하린): 발전차 가동 판정이 "시간대 칸 시작"만 보고 절반 가동인 칸을
 // 통째로 '안 함'으로 잘못 분류하던 문제(19:30 시작 → 가동시작 17:30인데 17:00~18:00 칸)
 {
-  const g = { time: { start: "2026-11-22T19:30:00+09:00", end: "2026-11-22T22:00:00+09:00", 출처: "공단API명시" } };
+  const g = { time: { start: "2026-11-22T19:30:00+09:00", end: "2026-11-22T22:00:00+09:00", 출처: "기관API명시" } };
   check("발전차 19:30 시작(가동시작 17:30) → 17:00~18:00 칸은 active(절반 가동)", generatorActivityAtHour(g, "2026-11-22T17:00:00+09:00") === "active");
   check("같은 발전차 → 16:00~17:00 칸은 아직 inactive", generatorActivityAtHour(g, "2026-11-22T16:00:00+09:00") === "inactive");
 }
@@ -338,7 +338,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
 // 23) 5차 외부 검토(하린): hourIso 자체가 깨진 문자열이면 발전차가 전부 '가동 중'으로
 // 둔갑하던 문제
 {
-  const g = { time: { start: "2026-11-22T19:00:00+09:00", end: "2026-11-22T22:00:00+09:00", 출처: "공단API명시" } };
+  const g = { time: { start: "2026-11-22T19:00:00+09:00", end: "2026-11-22T22:00:00+09:00", 출처: "기관API명시" } };
   check("hourIso가 깨진 문자열 → unknown(가동 중으로 둔갑 안 함)", generatorActivityAtHour(g, "이상한시각") === "unknown");
 }
 
@@ -346,14 +346,14 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
 // 조용히 "가동 안 함"으로 흘러가던 문제 — 발전차·공연 양쪽 다
 {
   const hour = "2026-11-22T19:00:00+09:00";
-  check("발전차 시간 역전(종료<시작) → unknown", generatorActivityAtHour({ time: { start: "2026-11-22T19:00:00+09:00", end: "2026-11-22T17:00:00+09:00", 출처: "공단API명시" } }, hour) === "unknown");
+  check("발전차 시간 역전(종료<시작) → unknown", generatorActivityAtHour({ time: { start: "2026-11-22T19:00:00+09:00", end: "2026-11-22T17:00:00+09:00", 출처: "기관API명시" } }, hour) === "unknown");
 
-  const r = stageActiveMinutes({ time: { start: "2026-11-22T19:00:00+09:00", end: "2026-11-22T17:00:00+09:00", 출처: "공단API명시" } }, hour);
+  const r = stageActiveMinutes({ time: { start: "2026-11-22T19:00:00+09:00", end: "2026-11-22T17:00:00+09:00", 출처: "기관API명시" } }, hour);
   check("공연 시간 역전(종료<시작) → activeMinutes:0 + '시간역전' 플래그(모름으로 처리됨)", r.activeMinutes === 0 && r.flags.includes("시간역전"));
 
   const receiver = { lat: BASE.receiverLat, lon: BASE.receiverLon };
   const weather = { windVecFromDeg: 0, wsd10m: 2, stability: "D", tempC: 10, rhPercent: 75 };
-  const reversedSource = { lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120, groundType: "soft", dSoftM: 500, hs: 1.5, spectrumRatiosDb: FLAT_SPECTRUM, time: { start: hour, end: "2026-11-22T17:00:00+09:00", 출처: "공단API명시" } };
+  const reversedSource = { lat: BASE.sourceLat, lon: BASE.sourceLon, lwDb: 120, groundType: "soft", dSoftM: 500, hs: 1.5, spectrumRatiosDb: FLAT_SPECTRUM, time: { start: hour, end: "2026-11-22T17:00:00+09:00", 출처: "기관API명시" } };
   const cell = computeNoiseCellConcawe({ stageSources: [reversedSource], receiver, weather, hour, concaweData });
   check("음원 시간 역전인 음원만 있으면 → 일부음원제외 플래그 붙음(단순 '안 함'과 구분)", cell.flags.includes("일부음원제외") && cell.flags.includes("시간역전"));
 }
@@ -364,7 +364,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
   const hour = "2026-11-22T19:00:00+09:00";
   const receiver = { lat: 37.5203, lon: 127.1268 };
   const weather = { stability: "D", wsd10m: 3, windVecFromDeg: 270, tmp: 10 };
-  const reversedGen = { lat: 37.5200, lon: 127.1265, 엔진출력_kW: 500, time: { start: hour, end: "2026-11-22T17:00:00+09:00", 출처: "공단API명시" } };
+  const reversedGen = { lat: 37.5200, lon: 127.1265, 엔진출력_kW: 500, time: { start: hour, end: "2026-11-22T17:00:00+09:00", 출처: "기관API명시" } };
   const cell = computeExhaustCell({ generators: [reversedGen], receiver, weather, hour });
   check("발전차 시간 역전 → 발전차시간미확인 + 발전차시간역전 둘 다 붙음", cell.flags.includes("발전차시간미확인") && cell.flags.includes("발전차시간역전"));
 }
@@ -387,7 +387,7 @@ const FLAT_SPECTRUM = Object.fromEntries(CONCAWE_BANDS_HZ.map((f) => [f, 0]));
   const hour = "2026-11-22T19:00:00+09:00";
   const receiver = { lat: 37.5203, lon: 127.1268 };
   const weather = { stability: "D", wsd10m: 3, windVecFromDeg: 0, tmp: 10 }; // 바람이 북→남, 수음점 북쪽 음원이 풍하
-  const nearGen = { lat: 37.5203 + 50 / 111320, lon: 127.1268, 엔진출력_kW: 500, time: { start: hour, end: "2026-11-22T22:00:00+09:00", 출처: "공단API명시" } };
+  const nearGen = { lat: 37.5203 + 50 / 111320, lon: 127.1268, 엔진출력_kW: 500, time: { start: hour, end: "2026-11-22T22:00:00+09:00", 출처: "기관API명시" } };
   const cell = computeExhaustCell({ generators: [nearGen], receiver, weather, hour });
   check("근거리(50m) 발전차 → 근거리불확실 플래그 붙음(재현 확인)", cell.flags.includes("근거리불확실"));
   // 11/22 하린 라인: plume.js가 하한값을 돌려주기 시작해서 실제 숫자로 바꿨어요.

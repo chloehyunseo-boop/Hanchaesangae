@@ -3,7 +3,7 @@
 //
 // ⚠️ 지금은 데모/시연 단계예요. 실제 공연 일정(data/events.json)·강좌 시간표는
 // 아직 빈 자리라서(11/23·11/24 작업), 이 화면은 "공연 있다고 가정하고 버튼으로
-// 켜고 끄는" 데모 음원을 써요. 음원 세기(LW)도 공단 측정 기준 답이 아직 없어서
+// 켜고 끄는" 데모 음원을 써요. 음원 세기(LW)도 기관 측정 기준 답이 아직 없어서
 // 가정값이에요 — 로드맵 §2 11/22 결론대로 "엔진 만져 보기(풍향·음량 바꿔 보기)"
 // 용도로 만든 화면이라, 숫자 자체보다 지도·슬라이더가 엔진과 잘 연결되는지를
 // 보는 게 목적이에요.
@@ -14,7 +14,7 @@ import {
   PARK_CENTER, NOISE_PALETTE, EXHAUST_PALETTE, CanvasCellLayer, createGridWorker,
   hourSlotIso, weatherKey, toEngineWeather, hourSlotDate, formatSlotLabel, loadCommonData,
   buildDemoStageSources, buildRealEventStageSources, listTodaysRealEvents, allCellsUnknown, uniformUnknownMessage,
-} from "./shared.js?v=20261129-10";
+} from "./shared.js?v=20261129-11";
 
 const NUM_HOURS = 72; // 로드맵: 지금부터 6시간(초단기)+3일(단기), 1시간 단위
 
@@ -27,7 +27,7 @@ const state = {
   siteByName: new Map(),
   selectedVenues: new Set(),
   generatorCount: 0,
-  배출시나리오: "인증", // 발전차 인증등급 가정(v2). 시민 화면은 "인증" 고정(하린 11/23 결정) — 비인증 비교는 공단 화면(agency.js)에만(하린 11/24 결정)
+  배출시나리오: "인증", // 발전차 인증등급 가정(v2). 시민 화면은 "인증" 고정(하린 11/23 결정) — 비인증 비교는 기관 화면(agency.js)에만(하린 11/24 결정)
   volumePreset: "기본",
   windOverride: null, // {windVecFromDeg, wsd10m} 또는 null(실제 예보 사용)
   cellCache: new Map(), // hourIso -> {cells, warnings}

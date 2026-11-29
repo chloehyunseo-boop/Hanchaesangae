@@ -8,26 +8,26 @@
 // main.js와 다른 점(전부 "보기 전용"으로 만들려고 뺀 것):
 //  - 공연 중이라고 가정할 장소 체크박스 없음 — data/events.json의 실제 공연 일정이 자동으로
 //    음원을 결정해요(buildRealEventStageSources, 오늘 main.js에 먼저 만든 걸 그대로 재사용).
-//  - 음량 프리셋·발전차 대수 입력 없음 — 실내는 하린 확정값, 야외는 공단 기준 역산값("기본")
-//    고정. 발전차는 공단 화면(agency.html)이 "내보내기"한 data/generator_inputs.json을 읽어요.
+//  - 음량 프리셋·발전차 대수 입력 없음 — 실내는 하린 확정값, 야외는 기관 기준 역산값("기본")
+//    고정. 발전차는 기관 화면(agency.html)이 "내보내기"한 data/generator_inputs.json을 읽어요.
 //  - 풍향·풍속 직접 설정 없음 — 기상청 예보만 써요.
 //  - 장소별 보기(파란 점) 없음 — 사용자 요청으로 뺌(포크 세션 결정, decisions.md 참고).
 
-import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-10";
+import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-11";
 import {
   PARK_CENTER, NOISE_PALETTE, EXHAUST_PALETTE, CanvasCellLayer, createGridWorker,
   hourSlotIso, weatherKey, toEngineWeather, hourSlotDate, kstParts, formatSlotLabel, loadCommonData,
   buildRealEventStageSources, buildCitizenGeneratorSources, listTodaysRealEvents,
   allCellsUnknown, uniformUnknownMessage, setupWeatherFreshness, initTabs,
-} from "./shared.js?v=20261129-10";
-import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-10"; // 11/28: 공연 일정 수집 실패·멈춤 안내
-import { ContourCellLayer } from "./contour_layer.js?v=20261129-10"; // 디자인 사본: 블러 대신 등치선 면
-import { setupDaySlider } from "./day_slider.js?v=20261129-10"; // 11/28: 휴대폰에서 시간 막대 하루씩
-import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-10"; // 11/28: 지도에 발전차 위치
+} from "./shared.js?v=20261129-11";
+import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-11"; // 11/28: 공연 일정 수집 실패·멈춤 안내
+import { ContourCellLayer } from "./contour_layer.js?v=20261129-11"; // 디자인 사본: 블러 대신 등치선 면
+import { setupDaySlider } from "./day_slider.js?v=20261129-11"; // 11/28: 휴대폰에서 시간 막대 하루씩
+import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-11"; // 11/28: 지도에 발전차 위치
 import { generatorActivityAtHour } from "../engine/combine.js";
 import { stageActiveMinutes } from "../engine/noise.js";
 
-// 11/28 최종 점검: 공연명·장소는 공단 홈페이지 글(자동 수집)이나 공단 직원이 입력한 글이라 그대로 innerHTML에
+// 11/28 최종 점검: 공연명·장소는 기관 홈페이지 글(자동 수집)이나 기관 직원이 입력한 글이라 그대로 innerHTML에
 // 넣으면 '<오페라의 유령>'처럼 꺾쇠가 든 이름이 깨지거나 스크립트가 실행돼요. 화면에 넣기 전에 이스케이프해요.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -65,13 +65,13 @@ async function loadData() {
   state.concaweData = concaweData;
   state.events = events;
   setupEventsNotice(events);
-  // 11/26: 공단이 agency.html에서 "내보내기"한 실제 발전차 정보(없으면 빈 목록 — 404도 그냥
+  // 11/26: 기관이 agency.html에서 "내보내기"한 실제 발전차 정보(없으면 빈 목록 — 404도 그냥
   // 빈 목록으로 다뤄요, 아직 아무도 안 내보낸 상태일 수 있어서 에러로 막지 않음).
   try {
     const res = await fetch("./data/generator_inputs.json");
     const json = res.ok ? await res.json() : {};
     state.truckRecords = json.trucks ?? [];
-    state.noGeneratorDays = json.미사용 ?? []; // 11/27: 공단 화면 '발전차 사용 안 함'
+    state.noGeneratorDays = json.미사용 ?? []; // 11/27: 기관 화면 '발전차 사용 안 함'
   } catch {
     state.truckRecords = [];
     state.noGeneratorDays = [];
@@ -230,7 +230,7 @@ async function main() {
   }
 
   const autoEventsEl = document.getElementById("auto-events");
-  // 11/28 하린: 공단 화면과 같이 앞으로 2주 공연을 날짜별로 보여주고, 날짜를 누르면 시간 막대가
+  // 11/28 하린: 기관 화면과 같이 앞으로 2주 공연을 날짜별로 보여주고, 날짜를 누르면 시간 막대가
   // 그날 첫 공연 시각으로 이동해요(72시간 예측 범위 안일 때만).
   const SCHEDULE_DAYS = 14;
   const ymdOf = (d) => { const { y, m, d: dd } = kstParts(d); return `${y}-${m}-${dd}`; };

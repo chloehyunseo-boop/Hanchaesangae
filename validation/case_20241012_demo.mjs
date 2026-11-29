@@ -7,7 +7,7 @@
 // validation/asos_seoul_20241011-13.csv(기상청 ASOS 서울 지점 108, 2026-11-21 받음).
 //
 // ⚠️ 여전히 가정인 것들(CLAUDE.md 2번대로 명시):
-//  - 음원 세기(LW)는 공단 측정 기준이 아직 없어서 가정값(100dB, "큰공연" 가중)이에요 — 실제
+//  - 음원 세기(LW)는 기관 측정 기준이 아직 없어서 가정값(100dB, "큰공연" 가중)이에요 — 실제
 //    공연 음량이 아니에요. 스펙트럼도 7밴드 균등분배 가정이에요.
 //  - BoA 공연 종료 시각은 공개 근거를 못 찾아 하린 기억(약 2시간20분)으로 18:00~20:20 가정.
 //    88잔디마당은 공식 타임테이블(변동 가능 표기 있음)의 Lucky Daye 18:00~19:20만 이 시간대
@@ -68,7 +68,7 @@ function asosWeather(dateIso, hh) {
 const t = (h, m = 0) => `2024-10-12T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00+09:00`;
 const EQ_SPLIT_DB = -10 * Math.log10(7);
 const SPECTRUM = Object.fromEntries([63, 125, 250, 500, 1000, 2000, 4000].map((f) => [f, EQ_SPLIT_DB]));
-const DEMO_LW_DB = 100; // ⚠️ 가정값 — 실제 공연 음량 아님(LW 공단 답 대기, decisions.md 11/21)
+const DEMO_LW_DB = 100; // ⚠️ 가정값 — 실제 공연 음량 아님(LW 기관 답 대기, decisions.md 11/21)
 const GROUND = { groundType: "soft", dSoftM: 300, hs: 1.5 };
 
 function stage(siteName, start, end) {
