@@ -4,6 +4,7 @@
 // 인증키는 환경변수(KCISA_SERVICE_KEY)로만 받아요 — 코드·커밋에는 절대 안 넣어요.
 
 import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { fetchPerformances, parsePerformanceResponse, fetchUpcomingSchedulePage, parseUpcomingScheduleHtml,
   fetchScheduleMonth, parseScheduleMonthJson, mergeScheduleLists } from "../engine/events.js";
 
@@ -45,7 +46,7 @@ async function main() {
   let okMonths = 0;
   for (const ym of [thisYm, nextYm]) {
     const r = await fetchScheduleMonth(ym);
-    if (r.ok) { months.push(parseScheduleMonthJson(r.json)); okMonths++; }
+    if (r.ok) { months.push(parseScheduleMonthJson(r.json, now)); okMonths++; }
     else { monthFail = true; 실패기록.push({ 시각: now.toISOString(), 사유: `월별 일정(${ym}): ${r.사유}` }); }
   }
   if (monthFail || months.length === 0) {
@@ -126,4 +127,7 @@ export function applyTimeSupplement(list, sup) {
   return list;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+// 11/29 발견: 경로에 한글(예: "비교과 활동")이 섞이면 import.meta.url은 퍼센트 인코딩되는데
+// process.argv[1]은 안 돼서, 이 둘을 문자열로 그냥 비교하면 항상 달라 main()이 조용히 안
+// 실행됐어요(로컬에서 직접 돌려 확인하려다 발견). pathToFileURL로 똑같이 인코딩해서 비교해요.
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

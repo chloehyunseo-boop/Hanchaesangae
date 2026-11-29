@@ -544,14 +544,27 @@ export async function fetchScheduleMonth(ym) {
   }
 }
 
-/** 월별 일정 JSON → 공연 목록(HTML 파서와 같은 모양). 응답 첫 칸(그 달 공연)만 써요. */
-export function parseScheduleMonthJson(json) {
-  const list = Array.isArray(json?.[0]) ? json[0] : [];
-  return list.filter((x) => x && x.delYn !== "Y").map((x) => buildUpcomingItem({
+/**
+ * 월별 일정 JSON → 공연 목록(HTML 파서와 같은 모양).
+ * 11/29 친구 발견: 응답 둘째 칸("지난 공연")은 공단 사이트가 **기간시작이 지나면 바로** 옮기는
+ * 것 같아요 — 조용필(11/27~11/29) 콘서트가 마지막 날(11/29, 그날 저녁 공연 예정)인데도 벌써
+ * 둘째 칸에 들어가 있었어요(직접 호출해서 확인). 그걸 그대로 버리면 아직 안 끝난 공연이 화면에서
+ * 사라져요 — 그래서 둘째 칸도 보되, 기간끝이 오늘(KST) 이후인 것만 살려서 합쳐요.
+ */
+export function parseScheduleMonthJson(json, now = new Date()) {
+  const build = (x) => buildUpcomingItem({
     spatial: String(x.plc ?? "").trim(), title: String(x.title ?? "").trim(),
     dateText: `${x.beginDt ?? ""} ~ ${x.endDt ?? ""}`, timeText: String(x.tm ?? "").trim(),
     durationText: x.ndTm ?? "", evtSeq: x.evtSeq ?? null,
-  }));
+  });
+  const list0 = Array.isArray(json?.[0]) ? json[0] : [];
+  const upcoming = list0.filter((x) => x && x.delYn !== "Y").map(build);
+  const list1 = Array.isArray(json?.[1]) ? json[1] : [];
+  const todayStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(now); // "YYYY-MM-DD"
+  const stillRunning = list1
+    .filter((x) => x && x.delYn !== "Y" && typeof x.endDt === "string" && x.endDt >= todayStr)
+    .map(build);
+  return [...upcoming, ...stillRunning];
 }
 
 /** 여러 달 결과를 합치며 같은 공연(공단일정번호, 없으면 제목+시작일)은 한 번만 남겨요. */
