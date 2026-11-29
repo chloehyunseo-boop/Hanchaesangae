@@ -13,17 +13,17 @@
 //  - 풍향·풍속 직접 설정 없음 — 기상청 예보만 써요.
 //  - 장소별 보기(파란 점) 없음 — 사용자 요청으로 뺌(포크 세션 결정, decisions.md 참고).
 
-import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-11";
+import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-12";
 import {
   PARK_CENTER, NOISE_PALETTE, EXHAUST_PALETTE, CanvasCellLayer, createGridWorker,
   hourSlotIso, weatherKey, toEngineWeather, hourSlotDate, kstParts, formatSlotLabel, loadCommonData,
   buildRealEventStageSources, buildCitizenGeneratorSources, listTodaysRealEvents,
-  allCellsUnknown, uniformUnknownMessage, setupWeatherFreshness, initTabs,
-} from "./shared.js?v=20261129-11";
-import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-11"; // 11/28: 공연 일정 수집 실패·멈춤 안내
-import { ContourCellLayer } from "./contour_layer.js?v=20261129-11"; // 디자인 사본: 블러 대신 등치선 면
-import { setupDaySlider } from "./day_slider.js?v=20261129-11"; // 11/28: 휴대폰에서 시간 막대 하루씩
-import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-11"; // 11/28: 지도에 발전차 위치
+  allCellsUnknown, uniformUnknownMessage, setupWeatherFreshness, initTabs, addHomeButton,
+} from "./shared.js?v=20261129-12";
+import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-12"; // 11/28: 공연 일정 수집 실패·멈춤 안내
+import { ContourCellLayer } from "./contour_layer.js?v=20261129-12"; // 디자인 사본: 블러 대신 등치선 면
+import { setupDaySlider } from "./day_slider.js?v=20261129-12"; // 11/28: 휴대폰에서 시간 막대 하루씩
+import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-12"; // 11/28: 지도에 발전차 위치
 import { generatorActivityAtHour } from "../engine/combine.js";
 import { stageActiveMinutes } from "../engine/noise.js";
 
@@ -180,10 +180,14 @@ async function main() {
   // 디자인 사본(11/27): 범례는 오른쪽 패널(html)로 옮겨서 지도 위 상자는 없앰.
   // 지도는 공원과 주요 장소 8곳이 한눈에 들어오게 맞춰요(양옆 여백 최소).
   const pl = getPlaces();
-  // 시안 B처럼 지도 위에 패널이 떠 있으면 #map의 data-fit-pad="위,오른쪽,아래,왼쪽"(px)만큼 비워 두고 맞춰요(넓은 화면만).
-  const padAttr = document.getElementById("map").dataset.fitPad;
-  const [pt, pr, pb, plft] = padAttr && window.innerWidth > 860 ? padAttr.split(",").map(Number) : [0, 0, 0, 0];
-  if (pl.length) map.fitBounds(L.latLngBounds(pl.map((p) => [p.lat, p.lon])).pad(0.03), { animate: false, paddingTopLeft: [plft, pt], paddingBottomRight: [pr, pb] });
+  function fitToPark(animate) {
+    // 시안 B처럼 지도 위에 패널이 떠 있으면 #map의 data-fit-pad="위,오른쪽,아래,왼쪽"(px)만큼 비워 두고 맞춰요(넓은 화면만).
+    const padAttr = document.getElementById("map").dataset.fitPad;
+    const [pt, pr, pb, plft] = padAttr && window.innerWidth > 860 ? padAttr.split(",").map(Number) : [0, 0, 0, 0];
+    if (pl.length) map.fitBounds(L.latLngBounds(pl.map((p) => [p.lat, p.lon])).pad(0.03), { animate, paddingTopLeft: [plft, pt], paddingBottomRight: [pr, pb] });
+  }
+  fitToPark(false);
+  addHomeButton(map, () => fitToPark(true));
 
   let gpsMarker = null;
   let gpsAccuracyCircle = null;

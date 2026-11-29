@@ -11,6 +11,31 @@ import { buildRealEventGeneratorSources, generatorPosition } from "../engine/eve
 
 export const PARK_CENTER = { lat: 37.5203, lon: 127.1268 };
 
+// 11/29 친구 요청: GPS가 없어서 지도에서 한 번 길을 잃으면 올림픽공원으로 되돌아오기 힘들어요.
+// 확대·축소 버튼 바로 아래(topleft)에 같은 스타일로 "공원으로 돌아가기" 버튼을 둬요.
+// onClick은 호출하는 쪽(citizen.js/station.js)이 이미 가진 "처음 지도 맞춤" 로직을 그대로 넘겨요.
+export function addHomeButton(map, onClick) {
+  const HomeControl = L.Control.extend({
+    options: { position: "topleft" },
+    onAdd() {
+      const div = L.DomUtil.create("div", "leaflet-bar leaflet-control-home");
+      const a = L.DomUtil.create("a", "", div);
+      a.href = "#";
+      a.title = "올림픽공원으로 돌아가기";
+      a.setAttribute("role", "button");
+      a.setAttribute("aria-label", "올림픽공원으로 돌아가기");
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-6h5v6H17.5a1 1 0 0 0 1-1v-9"/></svg>';
+      L.DomEvent.disableClickPropagation(div);
+      L.DomEvent.on(a, "click", (e) => {
+        L.DomEvent.preventDefault(e);
+        onClick();
+      });
+      return div;
+    },
+  });
+  new HomeControl().addTo(map);
+}
+
 // 데모 음원(공연마다 실제 음량·스펙트럼을 아직 못 받아서 쓰는 가정값, decisions.md 11/21).
 // 시민 화면(main.js)·기관 화면(station.js)이 "같은 엔진"(CLAUDE.md 4번)을 쓰도록 여기로
 // 뽑았어요 — 두 화면이 같은 함수를 불러서 로직이 갈라질 일이 없게 해요.

@@ -14,7 +14,7 @@
 //  - 풍향·풍속 직접 설정 없음(사용자 11/26 결정 — 기관 화면도 실제 예보만 써요).
 //  - 발전차 입력·CSV·영향 강습 목록은 agency.js와 똑같아요(이건 데모가 아니라 진짜 운영 도구예요).
 
-import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-11";
+import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-12";
 import { generatorActivityAtHour } from "../engine/combine.js";
 import { stageActiveMinutes } from "../engine/noise.js";
 import { placeCellState, nearestPlace } from "../engine/place_view.js";
@@ -23,12 +23,12 @@ import {
   hourSlotIso, weatherKey, toEngineWeather, hourSlotDate, formatSlotLabel, loadCommonData,
   buildRealEventStageSources, buildManualEventStageSources, buildCitizenGeneratorSources,
   listTodaysRealEvents, kstParts, allCellsUnknown, uniformUnknownMessage, setupWeatherFreshness,
-  buildGeneratorSourcesFromTruckRecords, localInputToIso, initTabs,
-} from "./shared.js?v=20261129-11";
-import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-11"; // 11/28: 공연 일정 수집 실패·멈춤 안내
-import { ContourCellLayer } from "./contour_layer.js?v=20261129-11";
-import { setupDaySlider } from "./day_slider.js?v=20261129-11"; // 11/28: 휴대폰에서 시간 막대 하루씩
-import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-11"; // 11/28: 지도에 발전차 위치
+  buildGeneratorSourcesFromTruckRecords, localInputToIso, initTabs, addHomeButton,
+} from "./shared.js?v=20261129-12";
+import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-12"; // 11/28: 공연 일정 수집 실패·멈춤 안내
+import { ContourCellLayer } from "./contour_layer.js?v=20261129-12";
+import { setupDaySlider } from "./day_slider.js?v=20261129-12"; // 11/28: 휴대폰에서 시간 막대 하루씩
+import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-12"; // 11/28: 지도에 발전차 위치
 import { buildRealEventGeneratorSources, defaultGeneratorCount, generatorPosition, venueOfSite } from "../engine/event_generators.js";
 
 const NUM_HOURS = 72;
@@ -814,7 +814,11 @@ async function main() {
   // 처음 지도: 공원과 주요 장소 8곳이 꽉 차게(0.25 단위 확대)
   map.options.zoomSnap = 0.25;
   const fitPlaces = DEFAULT_PLACE_NAMES.map((n) => pt(n)).filter((p) => p.lat !== undefined);
-  if (fitPlaces.length) map.fitBounds(L.latLngBounds(fitPlaces.map((p) => [p.lat, p.lon])).pad(0.03), { animate: false });
+  function fitToPark(animate) {
+    if (fitPlaces.length) map.fitBounds(L.latLngBounds(fitPlaces.map((p) => [p.lat, p.lon])).pad(0.03), { animate });
+  }
+  fitToPark(false);
+  addHomeButton(map, () => fitToPark(true));
 
   document.getElementById("add-truck").addEventListener("click", () => {
     state.trucks.push({ id: `t${Date.now()}${Math.random().toString(36).slice(2, 6)}`, 공연키: null, 발전기수: null, 인증등급: "모름", 엔진출력_kW: null });
