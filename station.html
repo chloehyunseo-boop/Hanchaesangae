@@ -461,6 +461,15 @@
       .m-sheet:not(.open) .m-body { display: none; }
       .m-mapbtn { display: none !important; }
     }
+    /* 11/29 하린: 휴대폰 지도 위 버튼 조금 작게(확대·축소, 표시 항목 막대) — 시민·공단 같게 */
+    @media (max-width: 640px) {
+      .m-layers label, .m-layers button { height: 32px !important; padding: 0 8px !important; font-size: 12.5px !important; gap: 4px !important; }
+      .m-layers input { width: 14px !important; height: 14px !important; }
+      .m-layers .sw i { width: 5px !important; height: 7px !important; }
+      .m-legend:not([hidden]) { top: 46px !important; }
+      .leaflet-touch .leaflet-control-zoom a, .leaflet-control-zoom a { width: 30px !important; height: 30px !important; line-height: 30px !important; font-size: 17px !important; }
+      #layer-warning { top: 50px !important; }
+    }
     /* 11/29 하린: 휴대폰 날짜 고르기는 "오늘 · 내일 · 모레" 작은 글자 탭(예측 시각 줄 오른쪽 끝). 넓은 화면에선 JS가 숨김 */
     .day-chips { display: flex; margin-left: auto; font-size: 12.5px; }
     .day-chips button { border: 0; background: none; padding: 4px 0 4px 9px; min-height: 32px; color: var(--sub); font: inherit; cursor: pointer; white-space: nowrap; }
@@ -797,7 +806,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.20/leaflet-maplibre-gl.js"></script>
-  <script type="module" src="./app/station.js?v=20261129-7"></script>
+  <script type="module" src="./app/station.js?v=20261129-9"></script>
   <script>
     // 오른쪽 탭(공연 일정 / 영향 강습)
     document.querySelectorAll(".gtab-btn").forEach((b) => b.addEventListener("click", () => {
