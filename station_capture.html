@@ -381,7 +381,7 @@
     .mk-gen { display: inline-flex; align-items: center; justify-content: center; height: 14px; padding: 0 3px; border-radius: 3px; background: #3D2466; vertical-align: -2px; margin-right: 4px; }
     .mk-gen svg { width: 15px; height: 10px; display: block; } .mk-gen .cut { fill: #3D2466; } .mk-gen .whl { fill: #fff; stroke: #3D2466; stroke-width: 1.2; }
     /* 11/29 하린: 기관 화면 휴대폰(640px 이하) 레이아웃 — 위: 지도+예측 시각(고정), 가운데: 고른 작업만(여기만 스크롤),
-       아래: 작업 탭 막대(요약·공연·발전차·영향 강습·기록·안내). 표시 항목·범례는 시민 화면과 같은 지도 위 막대.
+       아래: 작업 탭 막대(요약·공연·발전차·영향 강습·내보내기·안내). 표시 항목·범례는 시민 화면과 같은 지도 위 막대.
        지도는 예측 시각 줄 끝 버튼으로만 접고 펴요(탭을 바꿔도 높이 그대로). 넓은 화면은 그대로. */
     .m-layers, .m-legend { display: none; }
     @media (max-width: 640px) {
@@ -528,7 +528,7 @@
       <div class="tab-bar" role="tablist">
         <button type="button" class="tab-btn" data-tab="events">공연</button>
         <button type="button" class="tab-btn" data-tab="trucks">발전차</button>
-        <button type="button" class="tab-btn" data-tab="csv">기록</button>
+        <button type="button" class="tab-btn" data-tab="csv">내보내기</button>
         <button type="button" class="tab-btn" data-tab="info">안내</button>
       </div>
       <div class="scroll">
@@ -556,17 +556,19 @@
             <p class="w-note">발전차가 오지 않는 공연을 고르면 그 공연장·날짜엔 기본 대수를 넣지 않음. 미입력 시 기본 대수(KSPO DOME 5대, 그 외 1대)로 계산.</p>
             <table class="cards" id="nogen-table"><thead><tr><th>공연</th><th></th></tr></thead><tbody id="nogen-rows"></tbody></table>
           </div>
-          <div class="w-sec">
-            <div class="w-head"><h3>시민 화면에 반영</h3></div>
-            <p class="w-note">받은 generator_inputs.json을 저장소 data/에 덮어써 올리면 시민 화면에 반영.</p>
-            <button type="button" class="btn primary" id="export-trucks" style="width:100%">입력값 내보내기</button>
-          </div>
         </div>
 
         <div class="tab-panel" data-tab="csv">
-          <div class="w-head"><h3>예측 기록 CSV</h3></div>
-          <p class="w-note">주요 장소 8곳 × 72시간 × 소음·배출가스 단계. 지금 입력값 기준, 기준 초과 판정 아님.</p>
-          <button type="button" class="btn primary" id="download-csv" style="width:100%">72시간 CSV 받기</button>
+          <div class="w-sec">
+            <div class="w-head"><h3>시민 화면에 반영</h3></div>
+            <p class="w-note">직접 추가한 공연과 발전차 입력이 파일 하나(generator_inputs.json)로 받아짐. 저장소 data/에 덮어써 올리면 시민 화면에 반영.</p>
+            <button type="button" class="btn primary" id="export-trucks" style="width:100%">입력값 내보내기</button>
+          </div>
+          <div class="w-sec">
+            <div class="w-head"><h3>예측 기록 CSV</h3></div>
+            <p class="w-note">주요 장소 8곳 × 72시간 × 소음·배출가스 단계. 지금 입력값 기준, 기준 초과 판정 아님.</p>
+            <button type="button" class="btn primary" id="download-csv" style="width:100%">72시간 CSV 받기</button>
+          </div>
         </div>
 
         <div class="tab-panel info" data-tab="info">
@@ -677,10 +679,10 @@
     <button type="button" role="tab" data-m="events" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>공연</button>
     <button type="button" role="tab" data-m="trucks" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="12" height="10" rx="1"/><path d="M14 9h4l3 3.5V16h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>발전차</button>
     <button type="button" role="tab" data-m="lessons" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><circle cx="15" cy="6" r="2"/><path d="M7 12l4-4 3 3"/></svg>영향 강습</button>
-    <button type="button" role="tab" data-m="more" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg>기록·안내</button>
+    <button type="button" role="tab" data-m="more" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg>내보내기·안내</button>
   </nav>
   <script>
-    // 11/29 하린: 휴대폰 레이아웃. 왼쪽 작업 칸(공연·발전차·기록·안내)과 오른쪽 요약·영향 강습 칸을 가운데 한 곳(#m-body)으로
+    // 11/29 하린: 휴대폰 레이아웃. 왼쪽 작업 칸(공연·발전차·내보내기·안내)과 오른쪽 요약·영향 강습 칸을 가운데 한 곳(#m-body)으로
     // 옮겨 아래 탭으로 바꿔 봐요. 원래 탭 버튼을 대신 눌러서 기존 동작(initTabs·gtab)은 그대로 써요. 넓어지면 제자리로 돌려놔요.
     (() => {
       const mq = window.matchMedia("(max-width: 640px)");
@@ -749,7 +751,7 @@
       peek.addEventListener("click", () => { if (Date.now() - justDragged > 300) setLevel(open ? 0 : 1); });
       grip.addEventListener("click", () => { if (Date.now() - justDragged > 300) setLevel(open ? 0 : 1); });
       // 한 줄 요약: 탭마다 다르게(닫혀 있어도 탭을 누르면 바뀌는 게 보이게)
-      const TITLES = { summary: "요약", events: "공연", trucks: "발전차", lessons: "영향 강습", more: "기록·안내" };
+      const TITLES = { summary: "요약", events: "공연", trucks: "발전차", lessons: "영향 강습", more: "내보내기·안내" };
       const txt = (el) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
       const peekText = () => {
         const stats = [...body.querySelectorAll("#station-summary .stat")].map((st) => `${txt(st.querySelector("span"))} ${txt(st.querySelector("b"))}`);
