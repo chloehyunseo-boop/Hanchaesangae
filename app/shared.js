@@ -83,6 +83,10 @@ const INDOOR_VENUE_NAMES = new Set([
 function venueSourceParams(name, siteByName, volumePreset, assumptions) {
   const feature = siteByName.get(name);
   if (!feature) return null;
+  // 11/30 하린: 계산 대상 표(assumptions.기본안_계산대상)에서 소음_포함:false인 곳(K아트홀·테니스경기장·벨로드롬)은
+  // 공연이 수집돼도 음원으로 넣지 않아요. 전에는 이 표를 안 봐서, 테니스경기장·벨로드롬 공연이 올라오면 옥외 음량으로 계산될 수 있었어요.
+  const target = assumptions?.기본안_계산대상?.venues?.find((v) => v.site === name);
+  if (target && target.소음_포함 === false) return null;
   const [lon, lat] = feature.geometry.coordinates;
   if (INDOOR_VENUE_NAMES.has(name)) {
     const confirmed = assumptions?.실내공연장_외피?.공연장?.[name];
