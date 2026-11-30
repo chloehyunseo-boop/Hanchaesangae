@@ -14,7 +14,7 @@
 //  - 풍향·풍속 직접 설정 없음(사용자 11/26 결정 — 기관 화면도 실제 예보만 써요).
 //  - 발전차 입력·CSV·영향 강습 목록은 agency.js와 똑같아요(이건 데모가 아니라 진짜 운영 도구예요).
 
-import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-13";
+import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261130-1";
 import { generatorActivityAtHour } from "../engine/combine.js";
 import { stageActiveMinutes } from "../engine/noise.js";
 import { placeCellState, nearestPlace } from "../engine/place_view.js";
@@ -24,11 +24,12 @@ import {
   buildRealEventStageSources, buildManualEventStageSources, buildCitizenGeneratorSources,
   listTodaysRealEvents, kstParts, allCellsUnknown, uniformUnknownMessage, setupWeatherFreshness,
   buildGeneratorSourcesFromTruckRecords, localInputToIso, initTabs, addHomeButton,
-} from "./shared.js?v=20261129-13";
-import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-13"; // 11/28: 공연 일정 수집 실패·멈춤 안내
-import { ContourCellLayer } from "./contour_layer.js?v=20261129-13";
-import { setupDaySlider } from "./day_slider.js?v=20261129-13"; // 11/28: 휴대폰에서 시간 막대 하루씩
-import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-13"; // 11/28: 지도에 발전차 위치
+  manualEventTime, buildManualEventGeneratorSources, exportableManualEvents,
+} from "./shared.js?v=20261130-1";
+import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261130-1"; // 11/28: 공연 일정 수집 실패·멈춤 안내
+import { ContourCellLayer } from "./contour_layer.js?v=20261130-1";
+import { setupDaySlider } from "./day_slider.js?v=20261130-1"; // 11/28: 휴대폰에서 시간 막대 하루씩
+import { createGeneratorMarkers } from "./generator_markers.js?v=20261130-1"; // 11/28: 지도에 발전차 위치
 import { buildRealEventGeneratorSources, defaultGeneratorCount, generatorPosition, venueOfSite } from "../engine/event_generators.js";
 
 const NUM_HOURS = 72;
@@ -126,7 +127,7 @@ function occurrenceTime(o) {
     time = buildRealEventGeneratorSources({ 공연: [o.ev] }, state.siteByName, state.assumptions, noon)[0]?.time
       ?? buildRealEventStageSources({ 공연: [o.ev] }, state.siteByName, "기본", state.assumptions, noon, NO_EXCLUDE)[0]?.time ?? null;
   } else {
-    time = buildManualEventStageSources([o.ev], state.siteByName, "기본", state.assumptions, noon)[0]?.time ?? null;
+    return manualEventTime({ ...o.ev, 날짜: o.day }, state.siteByName, state.assumptions); // 11/30: 시민 화면과 같은 함수(shared.js)
   }
   if (!time && o.시작) {
     const s0 = new Date(`${o.day}T${o.시작}:00+09:00`).getTime();
@@ -177,19 +178,12 @@ function buildGeneratorSources(hourIso) {
   });
   // 11/28: 기관이 추가한 공연도 홈페이지 공연처럼 기본 대수 발전차를 넣어요(셋업 시각이 있으면 그때부터).
   // 그 공연장·날짜에 발전차를 직접 입력했거나 '사용 안 함'이면 넣지 않아요(입력값 우선).
-  const entered = new Set(records.map((r) => `${r.site}|${r.날짜}`));
-  const noGen = new Set(state.noGeneratorDays.filter((r) => r.site && r.날짜).map((r) => `${r.site}|${r.날짜}`));
-  const manual = [];
-  for (const o of eventOccurrences()) {
-    if (o.kind !== "manual" || entered.has(`${o.site}|${o.day}`) || noGen.has(`${o.site}|${o.day}`)) continue;
-    const n = defaultGeneratorCount(o.site, state.assumptions);
-    const feature = state.siteByName.get(o.site);
-    if (!n || !feature) continue;
-    const pos = generatorPosition(o.site, feature, state.assumptions);
-    const time = occurrenceTime(o);
-    const 대수근거 = state.assumptions.발전차_기본대수?.공연장별?.[venueOfSite(o.site)] ? "기관확인값" : "확인된최소";
-    for (let i = 0; i < n; i++) manual.push({ lat: pos.lat, lon: pos.lon, 위치출처: pos.위치출처, site: o.site, 정보출처: "공연일정자동_대수가정", 대수근거, time });
-  }
+  // 11/30: 계산은 시민 화면과 같은 함수(shared.js buildManualEventGeneratorSources)로 해요.
+  const inWindow = new Set(eventOccurrences().filter((o) => o.kind === "manual").map((o) => o.ev.id));
+  const manual = buildManualEventGeneratorSources({
+    manualEvents: state.manualEvents.filter((e) => inWindow.has(e.id)), truckRecords: records,
+    noGeneratorDays: state.noGeneratorDays, siteByName: state.siteByName, assumptions: state.assumptions,
+  });
   return [...base, ...manual];
 }
 
@@ -841,9 +835,10 @@ async function main() {
 
   document.getElementById("export-trucks").addEventListener("click", () => {
     const payload = {
-      _설명: "station.html에서 내보낸 발전차 입력값 — data/generator_inputs.json 자리에 덮어써서 커밋하면 시민 화면에 반영돼요.",
+      _설명: "station.html에서 내보낸 기관 입력값(직접 추가한 공연 + 발전차) — data/generator_inputs.json 자리에 덮어써서 커밋하면 시민 화면에 반영돼요.",
       내보낸시각: new Date().toISOString(), trucks: resolvedTruckRecords(),
       미사용: state.noGeneratorDays.filter((r) => r.site && r.날짜).map(({ site, 날짜 }) => ({ site, 날짜 })),
+      공연: exportableManualEvents(state.manualEvents), // 11/30: 직접 추가한 공연도 같이 내보내요
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);

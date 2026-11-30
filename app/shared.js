@@ -7,7 +7,7 @@ import { mapDisplayFor } from "../engine/common.js";
 import { skyCodeToName, stabilityFromForecast } from "../engine/plume.js";
 import { applyVolumePreset, CONCAWE_BANDS_HZ } from "../engine/noise.js";
 import { generateGridPoints } from "../engine/combine.js";
-import { buildRealEventGeneratorSources, generatorPosition } from "../engine/event_generators.js";
+import { buildRealEventGeneratorSources, generatorPosition, defaultGeneratorCount, venueOfSite } from "../engine/event_generators.js";
 
 export const PARK_CENTER = { lat: 37.5203, lon: 127.1268 };
 
@@ -208,6 +208,47 @@ export function buildManualEventStageSources(manualEvents, siteByName, volumePre
     });
   }
   return sources;
+}
+
+// 11/30 하린: 기관 화면에서 직접 추가한 공연을 시민 화면에도 반영하려고, station.js 안에 있던
+// "직접 추가 공연 → 가동 시간·기본 대수 발전차" 계산을 여기로 옮겼어요(로직은 그대로). 기관 화면과
+// 시민 화면이 같은 함수를 써서 두 화면 결과가 어긋나지 않아요.
+/** 직접 추가한 공연 하나의 가동 시간 {start, end, setupStart?, 출처}. 소음 음원과 같은 규칙. */
+export function manualEventTime(ev, siteByName, assumptions) {
+  if (!ev?.날짜) return { start: null, end: null, 출처: "미확인" };
+  const noon = `${ev.날짜}T12:00:00+09:00`;
+  let time = buildManualEventStageSources([ev], siteByName, "기본", assumptions, noon)[0]?.time ?? null;
+  if (!time && ev.시작) {
+    const s0 = new Date(`${ev.날짜}T${ev.시작}:00+09:00`).getTime();
+    const dur = Number.isFinite(ev.소요분) && ev.소요분 > 0 ? ev.소요분 * 60000 : 3 * 3600e3;
+    time = { start: new Date(s0).toISOString(), end: new Date(s0 + dur).toISOString(), 출처: "공연시각_종료가정" };
+  }
+  if (!time) return { start: null, end: null, 출처: "미확인" };
+  if (time.start && ev.셋업) time = { ...time, setupStart: `${ev.셋업}:00+09:00` };
+  return time;
+}
+/** 직접 추가한 공연의 기본 대수 발전차. 그 공연장·날짜에 발전차를 입력했거나 '사용 안 함'이면 넣지 않아요. */
+export function buildManualEventGeneratorSources({ manualEvents, truckRecords, noGeneratorDays, siteByName, assumptions }) {
+  const entered = new Set((truckRecords ?? []).filter((r) => r.site && r.날짜).map((r) => `${r.site}|${r.날짜}`));
+  const noGen = new Set((noGeneratorDays ?? []).filter((r) => r.site && r.날짜).map((r) => `${r.site}|${r.날짜}`));
+  const out = [];
+  for (const ev of manualEvents ?? []) {
+    if (!(ev.title && ev.site && ev.날짜 && ev.시작)) continue;
+    if (entered.has(`${ev.site}|${ev.날짜}`) || noGen.has(`${ev.site}|${ev.날짜}`)) continue;
+    const n = defaultGeneratorCount(ev.site, assumptions);
+    const feature = siteByName.get(ev.site);
+    if (!n || !feature) continue;
+    const pos = generatorPosition(ev.site, feature, assumptions);
+    const time = manualEventTime(ev, siteByName, assumptions);
+    const 대수근거 = assumptions.발전차_기본대수?.공연장별?.[venueOfSite(ev.site)] ? "기관확인값" : "확인된최소";
+    for (let i = 0; i < n; i++) out.push({ lat: pos.lat, lon: pos.lon, 위치출처: pos.위치출처, site: ev.site, 정보출처: "공연일정자동_대수가정", 대수근거, time });
+  }
+  return out;
+}
+/** 내보내기 파일에 넣을 직접 추가 공연(계산에 필요한 칸만). */
+export function exportableManualEvents(manualEvents) {
+  return (manualEvents ?? []).filter((e) => e.title && e.site && e.날짜 && e.시작)
+    .map(({ id, title, site, 날짜, 시작, 소요분, 셋업 }) => ({ id, title, site, 날짜, 시작, 소요분: 소요분 ?? null, 셋업: 셋업 ?? null }));
 }
 
 /** 화면에 "자동으로 반영된 실제 공연 일정"을 보여줄 목록(제목·장소·그날 상태)을 만들어요 —

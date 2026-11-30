@@ -13,17 +13,18 @@
 //  - 풍향·풍속 직접 설정 없음 — 기상청 예보만 써요.
 //  - 장소별 보기(파란 점) 없음 — 사용자 요청으로 뺌(포크 세션 결정, decisions.md 참고).
 
-import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261129-13";
+import { placeCellsForHour, buildForecastSentences, DEFAULT_PLACE_NAMES } from "../engine/forecast_text.js?v=20261130-1";
 import {
   PARK_CENTER, NOISE_PALETTE, EXHAUST_PALETTE, CanvasCellLayer, createGridWorker,
   hourSlotIso, weatherKey, toEngineWeather, hourSlotDate, kstParts, formatSlotLabel, loadCommonData,
   buildRealEventStageSources, buildCitizenGeneratorSources, listTodaysRealEvents,
   allCellsUnknown, uniformUnknownMessage, setupWeatherFreshness, initTabs, addHomeButton,
-} from "./shared.js?v=20261129-13";
-import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261129-13"; // 11/28: 공연 일정 수집 실패·멈춤 안내
-import { ContourCellLayer } from "./contour_layer.js?v=20261129-13"; // 디자인 사본: 블러 대신 등치선 면
-import { setupDaySlider } from "./day_slider.js?v=20261129-13"; // 11/28: 휴대폰에서 시간 막대 하루씩
-import { createGeneratorMarkers } from "./generator_markers.js?v=20261129-13"; // 11/28: 지도에 발전차 위치
+  buildManualEventStageSources, buildManualEventGeneratorSources,
+} from "./shared.js?v=20261130-1";
+import { setupEventsNotice, eventsEmptyMessage } from "./events_notice.js?v=20261130-1"; // 11/28: 공연 일정 수집 실패·멈춤 안내
+import { ContourCellLayer } from "./contour_layer.js?v=20261130-1"; // 디자인 사본: 블러 대신 등치선 면
+import { setupDaySlider } from "./day_slider.js?v=20261130-1"; // 11/28: 휴대폰에서 시간 막대 하루씩
+import { createGeneratorMarkers } from "./generator_markers.js?v=20261130-1"; // 11/28: 지도에 발전차 위치
 import { generatorActivityAtHour } from "../engine/combine.js";
 import { stageActiveMinutes } from "../engine/noise.js";
 
@@ -36,7 +37,7 @@ const EMPTY_VENUES = new Set(); // 체크박스가 없어서 "데모로 추가�
 
 const state = {
   weatherByHour: null, concaweData: null, siteByName: new Map(), assumptions: null, events: null,
-  truckRecords: [], noGeneratorDays: [],
+  truckRecords: [], noGeneratorDays: [], manualEvents: [], // manualEvents: 11/30 기관 화면에서 직접 추가한 공연
   cellCache: new Map(),
   placeSeries: null,
 };
@@ -72,9 +73,11 @@ async function loadData() {
     const json = res.ok ? await res.json() : {};
     state.truckRecords = json.trucks ?? [];
     state.noGeneratorDays = json.미사용 ?? []; // 11/27: 기관 화면 '발전차 사용 안 함'
+    state.manualEvents = Array.isArray(json.공연) ? json.공연 : []; // 11/30: 기관 화면 '공연 추가'
   } catch {
     state.truckRecords = [];
     state.noGeneratorDays = [];
+    state.manualEvents = [];
   }
 }
 
@@ -84,13 +87,22 @@ function resolveWeather(date) {
 }
 
 function buildStageSources(hourIso) {
-  return buildRealEventStageSources(state.events, state.siteByName, "기본", state.assumptions, hourIso, EMPTY_VENUES);
+  return [
+    ...buildRealEventStageSources(state.events, state.siteByName, "기본", state.assumptions, hourIso, EMPTY_VENUES),
+    ...buildManualEventStageSources(state.manualEvents, state.siteByName, "기본", state.assumptions, hourIso),
+  ];
 }
 function buildGeneratorSourcesForHour(hourIso) {
-  return buildCitizenGeneratorSources({
-    events: state.events, truckRecords: state.truckRecords, noGeneratorDays: state.noGeneratorDays, siteByName: state.siteByName,
-    assumptions: state.assumptions, hourIso,
-  });
+  return [
+    ...buildCitizenGeneratorSources({
+      events: state.events, truckRecords: state.truckRecords, noGeneratorDays: state.noGeneratorDays, siteByName: state.siteByName,
+      assumptions: state.assumptions, hourIso,
+    }),
+    ...buildManualEventGeneratorSources({
+      manualEvents: state.manualEvents, truckRecords: state.truckRecords, noGeneratorDays: state.noGeneratorDays,
+      siteByName: state.siteByName, assumptions: state.assumptions,
+    }),
+  ];
 }
 
 // 11/28 독립 검토: 첫 로드에서 화면 갱신과 미리 계산이 같은 시각을 동시에 요청해 20~40초짜리 계산이 두 번 돌았어요.
@@ -245,7 +257,9 @@ async function main() {
     const blocks = [];
     for (let i = 0; i < SCHEDULE_DAYS; i++) {
       const day = ymdOf(new Date(start.getTime() + i * 86400e3));
-      const items = listTodaysRealEvents(state.events, `${day}T12:00:00+09:00`)
+      const manualItems = state.manualEvents.filter((e) => e.title && e.site && e.날짜 === day && e.시작)
+        .map((e) => ({ title: e.title, site: e.site, startTimeStr: e.시작 }));
+      const items = [...listTodaysRealEvents(state.events, `${day}T12:00:00+09:00`), ...manualItems]
         .sort((p, q) => String(p.startTimeStr ?? "99").localeCompare(String(q.startTimeStr ?? "99")));
       if (!items.length) continue;
       const firstHour = items.find((x) => x.startTimeStr)?.startTimeStr?.slice(0, 2) ?? null;
